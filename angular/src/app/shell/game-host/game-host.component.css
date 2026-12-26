@@ -45,16 +45,11 @@
 }
 
 .end {
+  /* Keeps the confetti between this background and the buttons. */
+  isolation: isolate;
   background: rgb(255 246 229 / 92%);
   /* The last quick taps of the game must not press a button that has just appeared. */
   animation: ignore-taps 500ms;
-}
-
-@keyframes ignore-taps {
-  from,
-  99% {
-    pointer-events: none;
-  }
 }
 
 .actions {

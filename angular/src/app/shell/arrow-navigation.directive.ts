@@ -16,7 +16,9 @@ export class ArrowNavigation {
     if (event.target instanceof HTMLInputElement) {
       return;
     }
-    const items = Array.from(this.element.querySelectorAll<HTMLElement>('a[href], button'));
+    // An open dialog hides the rest of the screen.
+    const scope = this.element.querySelector('dialog[open]') ?? this.element;
+    const items = Array.from(scope.querySelectorAll<HTMLElement>('a[href], button'));
     const index = items.findIndex((item) => item === event.target);
 
     switch (event.key) {

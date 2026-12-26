@@ -1,0 +1,94 @@
+<main class="screen" appArrowNavigation>
+  <h1>{{ texts.settingsTitle }}</h1>
+
+  <section>
+    <h2>{{ texts.sound }}</h2>
+    <div class="row">
+      <button
+        type="button"
+        class="icon-button"
+        [attr.aria-label]="muted() ? texts.unmute : texts.mute"
+        (click)="toggleSound()"
+      >
+        <app-icon [path]="muted() ? icons.soundOff : icons.soundOn" />
+      </button>
+      <input
+        #slider
+        type="range"
+        max="100"
+        step="10"
+        [min]="minVolume"
+        [value]="volume()"
+        [class.muted]="muted()"
+        [attr.aria-label]="texts.volume"
+        (input)="setVolume(slider.valueAsNumber)"
+        (change)="playSample()"
+      />
+      <output>{{ volume() }} %</output>
+    </div>
+  </section>
+
+  @if (players().length > 0) {
+    <section>
+      <h2>{{ texts.players }}</h2>
+      <ul>
+        @for (player of players(); track player.profile.id) {
+          <li class="row">
+            <app-avatar [avatarId]="player.profile.avatarId" />
+            <span class="name">{{ player.profile.name }}</span>
+            <span class="total" role="img" [attr.aria-label]="texts.totalStars(player.stars)">
+              <app-icon [path]="icons.star" />
+              {{ player.stars }}
+            </span>
+            <span class="actions">
+              @if (player.stars > 0) {
+                <button
+                  type="button"
+                  class="text-button"
+                  [attr.aria-label]="texts.resetStarsOf(player.profile.name)"
+                  (click)="confirmation.set({ action: 'reset', profile: player.profile })"
+                >
+                  {{ texts.resetStars }}
+                </button>
+              }
+              <button
+                type="button"
+                class="text-button danger"
+                [attr.aria-label]="texts.deletePlayerOf(player.profile.name)"
+                (click)="confirmation.set({ action: 'delete', profile: player.profile })"
+              >
+                {{ texts.deletePlayer }}
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <a class="icon-button corner-left" routerLink="/profiles" [attr.aria-label]="texts.back">
+    <app-icon [path]="icons.back" />
+  </a>
+
+  @if (confirmation(); as asked) {
+    <dialog #dialog aria-labelledby="question" (cancel)="closeDialog()">
+      <p id="question">
+        {{
+          asked.action === 'delete'
+            ? texts.confirmDelete(asked.profile.name)
+            : texts.confirmReset(asked.profile.name)
+        }}
+      </p>
+      <p class="note">{{ texts.irreversible }}</p>
+      <div class="actions">
+        <!-- First, so that it receives the focus. -->
+        <button type="button" class="text-button" (click)="closeDialog()">
+          {{ texts.cancel }}
+        </button>
+        <button type="button" class="text-button danger" (click)="confirm(asked)">
+          {{ asked.action === 'delete' ? texts.deletePlayer : texts.resetStars }}
+        </button>
+      </div>
+    </dialog>
+  }
+</main>

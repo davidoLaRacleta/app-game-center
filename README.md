@@ -40,6 +40,10 @@ L'app est disponible sur le Mac à l'adresse <http://localhost:4200>.
 
 Pendant le développement, l'app est visible par tous les appareils du réseau : à réserver au Wi-Fi de la maison.
 
+## Réglages parents
+
+Sur l'écran « Qui joue ? », maintenir l'engrenage en haut à droite pendant 3 secondes. On y règle le volume, on remet à zéro les étoiles d'un joueur ou on le supprime. Les effacements sont définitifs.
+
 ## Tester et construire
 
 | Commande | Effet |

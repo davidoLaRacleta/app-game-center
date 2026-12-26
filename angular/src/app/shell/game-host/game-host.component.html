@@ -21,6 +21,7 @@
   }
   @case ('finished') {
     <div class="panel end" role="dialog" [attr.aria-label]="texts.finished" appArrowNavigation>
+      <app-confetti />
       <p>{{ texts.finished }}</p>
       <app-stars class="animated" [count]="result()!.stars" />
       <div class="actions">

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { AVATAR_IDS } from '../../core/avatars';
+import { HELD_BY_PARENT } from '../../core/guards';
 import { ProfileService } from '../../core/profile.service';
 import { pressKey } from '../../testing';
 import { NewProfile } from './new-profile.component';
@@ -30,7 +31,7 @@ describe('profile screens', () => {
   describe('Profiles', () => {
     it('only offers to create a player at first', async () => {
       await open(Profiles);
-      const actions = element.querySelectorAll('a, button');
+      const actions = element.querySelectorAll('.tiles a, .tiles button');
       expect(actions).toHaveLength(1);
       expect(actions[0].getAttribute('href')).toBe('/profiles/new');
     });
@@ -45,6 +46,16 @@ describe('profile screens', () => {
       expect(service.active()?.name).toBe('Zoé');
       expect(navigate).toHaveBeenCalledWith(['/']);
     });
+  });
+
+  it('opens the settings when the button is held', async () => {
+    await open(Profiles);
+    vi.useFakeTimers();
+    const button = element.querySelector('app-hold-button button')!;
+    button.dispatchEvent(new Event('pointerdown'));
+    vi.advanceTimersByTime(3000);
+    vi.useRealTimers();
+    expect(navigate).toHaveBeenCalledWith(['/settings'], { info: HELD_BY_PARENT });
   });
 
   describe('NewProfile', () => {

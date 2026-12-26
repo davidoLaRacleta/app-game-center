@@ -14,8 +14,18 @@ describe('parseSaveData', () => {
   });
 
   it('reads valid data unchanged', () => {
-    const data = { version: 1, muted: true, profiles: [profile] };
+    const data = { version: 1, muted: true, volume: 0.4, profiles: [profile] };
     expect(parse(data)).toEqual(data);
+  });
+
+  it('reads a save made before the volume existed', () => {
+    const data = { version: 1, muted: true, profiles: [profile] };
+    expect(parse(data)).toEqual({ ...data, volume: 1 });
+  });
+
+  it.each([0, 0.05, 1.5, -1, '0.5', null])('replaces the volume %j, and only it', (volume) => {
+    const data = { version: 1, muted: true, volume, profiles: [profile] };
+    expect(parse(data)).toEqual({ ...data, volume: 1 });
   });
 
   it.each(['', '{"version":1', 'null', '[]', '42', '{}', '{"version":2,"profiles":[]}'])(

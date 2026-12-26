@@ -31,6 +31,28 @@ export class ProfileService {
     this.select(id);
   }
 
+  /** Deletes a player and their stars, for good. */
+  remove(id: string): void {
+    this.storage.update((data) => ({
+      ...data,
+      profiles: data.profiles.filter((profile) => profile.id !== id),
+    }));
+    // Ids are used again: the next player created must not become active by surprise.
+    if (this.activeId() === id) {
+      this.activeId.set(undefined);
+    }
+  }
+
+  /** Deletes the stars of a player in every game, for good. */
+  resetStars(id: string): void {
+    this.storage.update((data) => ({
+      ...data,
+      profiles: data.profiles.map((profile) =>
+        profile.id === id ? { ...profile, stars: {} } : profile,
+      ),
+    }));
+  }
+
   /** Keeps the best result of the active player. */
   recordStars(gameId: string, modeId: string, difficulty: Difficulty, stars: Stars): void {
     const active = this.active();

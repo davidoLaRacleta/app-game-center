@@ -66,6 +66,12 @@ body {
   left: max(16px, env(safe-area-inset-left));
 }
 
+.corner-right {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+}
+
 .tiles {
   display: flex;
   flex-wrap: wrap;
@@ -99,4 +105,30 @@ body {
 .tile .tile-icon {
   width: 45%;
   height: 45%;
+}
+
+/* Everything that can be pressed answers at once, under a finger too. */
+:is(a, button, .choice):active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button, .choice):active:not(:disabled) {
+    transform: none;
+    filter: brightness(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button, .choice) {
+    transition: transform 80ms;
+  }
+}
+
+/* For what appears under the finger: the last quick taps must not press its buttons. */
+@keyframes ignore-taps {
+  from,
+  99% {
+    pointer-events: none;
+  }
 }

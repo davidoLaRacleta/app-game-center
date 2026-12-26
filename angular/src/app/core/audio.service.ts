@@ -1,4 +1,5 @@
 import { DOCUMENT, Injectable, OnDestroy, computed, inject } from '@angular/core';
+import { MIN_VOLUME } from './save-data';
 import { StorageService } from './storage.service';
 
 /** What a game can do with sound. */
@@ -46,6 +47,8 @@ export class AudioService implements OnDestroy {
   private voices: Voice[] = [];
 
   readonly muted = computed(() => this.storage.data().muted);
+  /** Chosen by the parents, even while the sound is off. */
+  readonly volume = computed(() => this.storage.data().volume);
 
   constructor() {
     // These listeners stay: Safari can interrupt the sound again each time the iPad sleeps.
@@ -63,10 +66,13 @@ export class AudioService implements OnDestroy {
 
   toggleMuted(): void {
     this.storage.update((data) => ({ ...data, muted: !data.muted }));
-    if (this.context && this.master) {
-      const volume = this.muted() ? 0 : 1;
-      this.master.gain.setTargetAtTime(volume, this.context.currentTime, MUTE_TIME_CONSTANT_S);
-    }
+    this.applyVolume();
+  }
+
+  setVolume(volume: number): void {
+    const allowed = Math.min(Math.max(volume, MIN_VOLUME), 1);
+    this.storage.update((data) => ({ ...data, volume: allowed }));
+    this.applyVolume();
   }
 
   openSession(): AudioSession {
@@ -85,6 +91,17 @@ export class AudioService implements OnDestroy {
         this.voices.filter(({ owner }) => owner === audio).forEach((voice) => this.stop(voice));
       },
     };
+  }
+
+  private applyVolume(): void {
+    if (this.context && this.master) {
+      const { currentTime } = this.context;
+      this.master.gain.setTargetAtTime(this.mainVolume(), currentTime, MUTE_TIME_CONSTANT_S);
+    }
+  }
+
+  private mainVolume(): number {
+    return this.muted() ? 0 : this.volume();
   }
 
   private readonly unlock = (): void => {
@@ -109,7 +126,7 @@ export class AudioService implements OnDestroy {
 
     const context = new AudioContext();
     this.master = context.createGain();
-    this.master.gain.value = this.muted() ? 0 : 1;
+    this.master.gain.value = this.mainVolume();
     this.master.connect(context.destination);
     // The browser scales the wave so that it never exceeds 1. The first value is not used.
     this.timbre = context.createPeriodicWave(

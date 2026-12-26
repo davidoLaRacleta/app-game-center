@@ -1,100 +1,18 @@
-import { Page, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { Level, enableTestAccess, endScreen, gameTile, modeLink, savePlayers } from './helpers';
 import {
-  Level,
-  choosePlayer,
-  enableTestAccess,
-  endScreen,
-  gameTile,
-  modeLink,
-  savePlayers,
-} from './helpers';
-
-/** What the melody mode publishes for tests. Positions are in CSS pixels. */
-interface MelodyState {
-  isAnswering: boolean;
-  sequence: number[];
-  errors: number;
-  columns: number;
-  size: number;
-  focused: number | 'ear' | null;
-  ear: { x: number; y: number; size: number };
-  keys: { x: number; y: number; noteId: string; isLit: boolean; growth: number }[];
-}
-
-type Press = (page: Page, index: number) => Promise<void>;
-
-const readMelody = (page: Page) =>
-  page.evaluate(() => {
-    const { gameCenterTest } = window as unknown as {
-      gameCenterTest: { readState?: () => MelodyState };
-    };
-    return gameCenterTest.readState?.() ?? null;
-  });
-const melody = async (page: Page) => (await readMelody(page))!;
-
-/** Moment at which each note started, in milliseconds. */
-const noteTimes = (page: Page) =>
-  page.evaluate(() => (window as unknown as { noteTimes: number[] }).noteTimes);
-
-const clickKey: Press = async (page, index) => {
-  const { x, y } = (await melody(page)).keys[index];
-  await page.mouse.click(x, y);
-};
-const touchKey: Press = async (page, index) => {
-  const { x, y } = (await melody(page)).keys[index];
-  await page.touchscreen.tap(x, y);
-};
-const clickEar = async (page: Page) => {
-  const { x, y } = (await melody(page)).ear;
-  await page.mouse.click(x, y);
-};
-const typeKey: Press = async (page, index) => {
-  if ((await melody(page)).focused === null) {
-    await page.keyboard.press('ArrowRight');
-  }
-  const { columns, focused } = await melody(page);
-  const from = focused as number;
-  const rows = Math.floor(index / columns) - Math.floor(from / columns);
-  const steps = (index % columns) - (from % columns);
-  for (let i = 0; i < Math.abs(rows); i++) {
-    await page.keyboard.press(rows > 0 ? 'ArrowDown' : 'ArrowUp');
-  }
-  for (let i = 0; i < Math.abs(steps); i++) {
-    await page.keyboard.press(steps > 0 ? 'ArrowRight' : 'ArrowLeft');
-  }
-  expect((await melody(page)).focused).toBe(index);
-  await page.keyboard.press('Space');
-};
-
-async function openMelody(page: Page, level: Level = 'Facile'): Promise<void> {
-  await page.goto('/');
-  await choosePlayer(page);
-  await gameTile(page).click();
-  await modeLink(page, 'La mélodie').click();
-  await page.getByRole('link', { name: level }).click();
-  await expect.poll(async () => (await readMelody(page))?.isAnswering).toBe(false);
-}
-
-const waitForTurn = (page: Page) =>
-  expect
-    .poll(async () => (await melody(page)).isAnswering, { timeout: 12_000, intervals: [50] })
-    .toBe(true);
-
-/** Waits for the player's turn, then reproduces the sequence. */
-async function reproduce(page: Page, press: Press = clickKey): Promise<number[]> {
-  await waitForTurn(page);
-  const { sequence } = await melody(page);
-  for (const index of sequence) {
-    await press(page, index);
-  }
-  return sequence;
-}
-
-async function makeError(page: Page): Promise<void> {
-  await waitForTurn(page);
-  const { sequence, keys } = await melody(page);
-  await clickKey(page, (sequence[0] + 1) % keys.length);
-}
+  MelodyState,
+  clickEar,
+  clickKey,
+  makeError,
+  melody,
+  noteTimes,
+  openMelody,
+  reproduce,
+  touchKey,
+  typeKey,
+  waitForTurn,
+} from './melody-helpers';
 
 test.beforeEach(async ({ page }) => {
   await savePlayers(page);
@@ -259,6 +177,20 @@ test('rotating or hiding the page keeps the melody going', async ({ page }) => {
   // Only works if the taps follow the new positions.
   await reproduce(page);
   await expect.poll(async () => (await melody(page)).sequence.length).toBe(4);
+});
+
+test('very fast taps everywhere do not block the melody', async ({ page }) => {
+  await openMelody(page);
+  await waitForTurn(page);
+  const { keys } = await melody(page);
+  await Promise.all(
+    Array.from({ length: 30 }, (_, i) => {
+      const { x, y } = keys[i % keys.length];
+      return page.touchscreen.tap(x, y);
+    }),
+  );
+  const { length } = await reproduce(page);
+  await expect.poll(async () => (await melody(page)).sequence.length).toBe(length + 1);
 });
 
 test('leaving during the melody stops it', async ({ page }) => {

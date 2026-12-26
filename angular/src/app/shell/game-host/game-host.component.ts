@@ -16,6 +16,7 @@ import type { Difficulty, GameInstance, GameResult } from '../../core/game.model
 import { ProfileService } from '../../core/profile.service';
 import { TEXTS } from '../../core/texts';
 import { ArrowNavigation } from '../arrow-navigation.directive';
+import { Confetti } from '../confetti/confetti.component';
 import { ICONS, Icon } from '../icon/icon.component';
 import { StarsRow } from '../stars/stars.component';
 
@@ -29,7 +30,7 @@ interface Play {
 /** Runs one game: loading, pause, end screen and complete cleanup. */
 @Component({
   selector: 'app-game-host',
-  imports: [ArrowNavigation, Icon, StarsRow],
+  imports: [ArrowNavigation, Confetti, Icon, StarsRow],
   templateUrl: './game-host.component.html',
   styleUrl: './game-host.component.css',
   host: {

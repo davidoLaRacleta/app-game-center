@@ -198,6 +198,42 @@ describe('AudioService', () => {
     });
   });
 
+  describe('volume', () => {
+    const main = () => context().gains[0].gain;
+
+    it('changes at once, notes being played included', () => {
+      gesture();
+      expect(main().value).toBe(1);
+      service.setVolume(0.4);
+      expect(service.volume()).toBe(0.4);
+      expect(main().events.at(-1)).toEqual(['target', 0.4, 10]);
+    });
+
+    it('stays silent while the sound is off, then comes back', () => {
+      gesture();
+      service.toggleMuted();
+      service.setVolume(0.4);
+      expect(main().events.at(-1)).toEqual(['target', 0, 10]);
+      service.toggleMuted();
+      expect(main().events.at(-1)).toEqual(['target', 0.4, 10]);
+    });
+
+    it('is kept after the app is reopened', () => {
+      service.setVolume(0.4);
+      TestBed.resetTestingModule();
+      service = TestBed.inject(AudioService);
+      gesture();
+      expect(main().value).toBe(0.4);
+    });
+
+    it('is never silent nor louder than the maximum', () => {
+      service.setVolume(0);
+      expect(service.volume()).toBe(0.1);
+      service.setVolume(3);
+      expect(service.volume()).toBe(1);
+    });
+  });
+
   describe('mute', () => {
     const volume = () => context().gains[0].gain;
 

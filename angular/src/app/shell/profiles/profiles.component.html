@@ -15,4 +15,10 @@
       </a>
     </li>
   </ul>
+  <app-hold-button
+    class="corner-right"
+    [label]="texts.settings"
+    [icon]="icons.settings"
+    (held)="openSettings()"
+  />
 </main>

@@ -1,0 +1,144 @@
+section {
+  max-width: 860px;
+  margin: 0 auto 24px;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+}
+
+ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 12px 20px;
+  border-radius: 24px;
+  background: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+app-avatar {
+  width: 64px;
+}
+
+.name {
+  flex: 1;
+  min-width: 8em;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 4em;
+}
+
+.total app-icon {
+  width: 28px;
+  height: 28px;
+  color: #f5a300;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.text-button {
+  min-height: 64px;
+  padding: 8px 20px;
+  border: 3px solid #2b2d42;
+  border-radius: 20px;
+  background: #fff;
+  color: #2b2d42;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.danger {
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #fff;
+}
+
+/* A thick bar with a large handle: the native ones are too small for a finger. */
+input {
+  flex: 1;
+  min-width: 200px;
+  height: 64px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(#d5cfc2 0 0) center / 100% 16px no-repeat;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+input::-webkit-slider-thumb {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: #15803d;
+}
+
+input::-moz-range-thumb {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #15803d;
+}
+
+input.muted {
+  opacity: 0.4;
+}
+
+output {
+  min-width: 4em;
+  text-align: right;
+}
+
+dialog {
+  max-width: min(560px, 90vw);
+  padding: 32px;
+  border: 0;
+  border-radius: 32px;
+  color: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  animation: ignore-taps 500ms;
+}
+
+dialog::backdrop {
+  background: rgb(43 45 66 / 60%);
+}
+
+dialog p {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+}
+
+dialog .note {
+  margin-bottom: 28px;
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+dialog .actions {
+  justify-content: center;
+}

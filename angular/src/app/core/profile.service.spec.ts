@@ -65,4 +65,33 @@ describe('ProfileService', () => {
     service.select('1');
     expect(service.stars('fake', 'first', 'easy')).toBe(3);
   });
+
+  describe('parents', () => {
+    beforeEach(() => {
+      service.create('Zoé', 'cat');
+      service.recordStars('fake', 'first', 'easy', 3);
+      service.create('Tom', 'dog');
+      service.recordStars('fake', 'first', 'easy', 2);
+    });
+
+    it('deletes one player only, even after reopening', () => {
+      const [zoe] = service.profiles();
+      service.remove('2');
+      expect(service.active()).toBeUndefined();
+      expect(service.profiles()).toEqual([zoe]);
+      TestBed.resetTestingModule();
+      expect(TestBed.inject(ProfileService).profiles()).toEqual([zoe]);
+    });
+
+    it('keeps the active player when another one is deleted', () => {
+      service.remove('1');
+      expect(service.active()?.name).toBe('Tom');
+    });
+
+    it('resets the stars of one player only', () => {
+      const [zoe, tom] = service.profiles();
+      service.resetStars('1');
+      expect(service.profiles()).toEqual([{ ...zoe, stars: {} }, tom]);
+    });
+  });
 });

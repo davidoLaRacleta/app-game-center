@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { createFakeGame } from '../testing';
 import { GAME_REGISTRY } from './game-registry';
+import { HELD_BY_PARENT } from './guards';
 import { ProfileService } from './profile.service';
 
 @Component({ template: '' })
@@ -44,6 +45,15 @@ describe('guards', () => {
   ])('asks who is playing before opening %s', async (url) =>
     expect(await urlAfterOpening(url)).toBe('/profiles'),
   );
+
+  it('opens the settings only for the button that parents hold', async () => {
+    expect(await urlAfterOpening('/settings')).toBe('/profiles');
+    const router = TestBed.inject(Router);
+    await router.navigate(['/settings'], { info: 'something else' });
+    expect(router.url).toBe('/profiles');
+    await router.navigate(['/settings'], { info: HELD_BY_PARENT });
+    expect(router.url).toBe('/settings');
+  });
 
   describe('with a player', () => {
     beforeEach(() => TestBed.inject(ProfileService).create('Zoé', 'cat'));

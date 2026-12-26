@@ -15,10 +15,14 @@ export interface SaveData {
   readonly version: 1;
   /** Shared by every player of the device. */
   readonly muted: boolean;
+  /** From MIN_VOLUME to 1. Also shared by every player. */
+  readonly volume: number;
   readonly profiles: readonly Profile[];
 }
 
-export const EMPTY_SAVE: SaveData = { version: 1, muted: false, profiles: [] };
+/** Never silent: that is what the sound button is for. */
+export const MIN_VOLUME = 0.1;
+export const EMPTY_SAVE: SaveData = { version: 1, muted: false, volume: 1, profiles: [] };
 export const MAX_NAME_LENGTH = 12;
 
 export function starsKey(gameId: string, modeId: string, difficulty: Difficulty): string {
@@ -55,7 +59,17 @@ export function parseSaveData(raw: string | null): SaveData | undefined {
       profiles.set(profile.id, profile);
     }
   }
-  return { version: 1, muted: data['muted'] === true, profiles: [...profiles.values()] };
+  return {
+    version: 1,
+    muted: data['muted'] === true,
+    volume: parseVolume(data['volume']),
+    profiles: [...profiles.values()],
+  };
+}
+
+/** The first saves had no volume: they were played at the highest one. */
+function parseVolume(value: unknown): number {
+  return typeof value === 'number' && value >= MIN_VOLUME && value <= 1 ? value : 1;
 }
 
 function parseProfile(value: unknown): Profile | undefined {

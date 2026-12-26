@@ -1,0 +1,29 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+span {
+  position: absolute;
+  top: -24px;
+  width: 14px;
+  height: 22px;
+  border-radius: 3px;
+  animation: fall linear both;
+}
+
+/* Only transform: the browser can animate it without drawing the page again. */
+@keyframes fall {
+  to {
+    transform: translateY(calc(100dvh + 48px)) rotate(var(--turn));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    display: none;
+  }
+}

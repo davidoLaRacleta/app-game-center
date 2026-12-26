@@ -28,6 +28,18 @@ export const gameGuard: CanActivateFn = ({ paramMap }) => {
   return isKnown || inject(Router).createUrlTree(['/']);
 };
 
+/** Given to the router by the button that parents hold down. */
+export const HELD_BY_PARENT = 'held-by-parent';
+
+/** Only the held button opens the settings: not an address, a reload or the back button. */
+export const settingsGuard: CanActivateFn = () => {
+  const router = inject(Router);
+  return (
+    router.currentNavigation()?.extras.info === HELD_BY_PARENT ||
+    router.createUrlTree(['/profiles'])
+  );
+};
+
 /** Skips the choice of the mode when there is only one. */
 export const singleModeGuard: CanActivateFn = ({ paramMap }) => {
   const game = inject(GAME_REGISTRY).find(({ id }) => id === paramMap.get('gameId'));
