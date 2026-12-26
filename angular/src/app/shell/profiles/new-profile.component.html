@@ -1,0 +1,51 @@
+<main class="screen">
+  <form (submit)="create($event)">
+    <!-- At the top, to stay visible above the keyboard of the iPad. -->
+    <input
+      #field
+      class="name"
+      type="text"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="words"
+      spellcheck="false"
+      enterkeyhint="done"
+      [attr.maxlength]="maxNameLength"
+      [attr.aria-label]="texts.playerName"
+      [placeholder]="texts.playerName"
+      [value]="name()"
+      (input)="name.set(field.value)"
+    />
+
+    <fieldset>
+      <legend class="hidden">{{ texts.chooseAvatar }}</legend>
+      @for (id of avatarIds; track id) {
+        <label class="choice">
+          <input
+            class="hidden"
+            type="radio"
+            name="avatar"
+            [value]="id"
+            [checked]="id === avatarId()"
+            [attr.aria-label]="texts.avatars[id]"
+            (change)="avatarId.set(id)"
+          />
+          <app-avatar [avatarId]="id" />
+        </label>
+      }
+    </fieldset>
+
+    <button
+      type="submit"
+      class="icon-button large create"
+      [attr.aria-label]="texts.createProfile"
+      [disabled]="!canCreate()"
+    >
+      <app-icon [path]="icons.check" />
+    </button>
+  </form>
+
+  <a class="icon-button corner-left" routerLink="/profiles" [attr.aria-label]="texts.back">
+    <app-icon [path]="icons.back" />
+  </a>
+</main>

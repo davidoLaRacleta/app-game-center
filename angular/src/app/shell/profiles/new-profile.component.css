@@ -1,0 +1,71 @@
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.name {
+  width: min(400px, 100% - 176px);
+  min-height: 72px;
+  padding: 8px 16px;
+  border: 4px solid #2b2d42;
+  border-radius: 24px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(64px, 130px));
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  position: relative;
+  padding: 6px;
+  border: 6px solid transparent;
+  border-radius: 28px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.choice:has(:checked) {
+  border-color: #15803d;
+  background: #fff;
+}
+
+.choice:has(:focus-visible) {
+  outline: 5px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Still there for the keyboard and for screen readers. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.create {
+  background: #15803d;
+  color: #fff;
+}
+
+.create:disabled {
+  background: #d5cfc2;
+  box-shadow: none;
+  cursor: default;
+}

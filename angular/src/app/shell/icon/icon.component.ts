@@ -2,6 +2,9 @@ import { Component, input } from '@angular/core';
 
 /** Icons of the shell, as SVG path data drawn in a 24 x 24 box. */
 export const ICONS = {
+  back: 'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z',
+  check: 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
+  plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z',
   home: 'M12 3 2 12h3v8h5v-6h4v6h5v-8h3z',
   replay: 'M12 5V1L6 6l6 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z',
   soundOn:

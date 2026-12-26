@@ -1,24 +1,26 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GAME_REGISTRY } from '../../core/game-registry';
-import type { Difficulty, GameDefinition } from '../../core/game.model';
+import { ProfileService } from '../../core/profile.service';
 import { TEXTS } from '../../core/texts';
 import { ArrowNavigation } from '../arrow-navigation.directive';
-import { Icon } from '../icon/icon.component';
+import { Avatar } from '../avatar/avatar.component';
+import { ICONS, Icon } from '../icon/icon.component';
 
 @Component({
   selector: 'app-home',
-  imports: [ArrowNavigation, Icon, RouterLink],
+  imports: [ArrowNavigation, Avatar, Icon, RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
 })
 export class Home {
-  protected readonly games = inject(GAME_REGISTRY);
-  protected readonly texts = TEXTS;
+  private readonly registry = inject(GAME_REGISTRY);
+  private readonly profileService = inject(ProfileService);
 
-  /** Until the mode and level screen exists, a tile starts the first mode in easy. */
-  protected playLink(game: GameDefinition): string[] {
-    const difficulty: Difficulty = 'easy';
-    return ['/play', game.id, game.modes[0].id, difficulty];
-  }
+  protected readonly player = this.profileService.active;
+  protected readonly games = computed(() =>
+    this.registry.map((game) => ({ ...game, stars: this.profileService.totalStars(game) })),
+  );
+  protected readonly texts = TEXTS;
+  protected readonly icons = ICONS;
 }

@@ -48,3 +48,10 @@ Quitter un jeu MUST arrêter tous les sons que ce jeu a déclenchés ou programm
 #### Scenario: Sortie pendant une note
 - **WHEN** le joueur quitte le jeu pendant qu'une note joue
 - **THEN** la note s'arrête et aucun son programmé par ce jeu ne se déclenche ensuite
+
+### Requirement: Coupure du son conservée
+L'app MUST conserver la coupure du son sur l'appareil, de façon commune à tous les joueurs.
+
+#### Scenario: Rechargement avec le son coupé
+- **WHEN** le joueur coupe le son, recharge l'app et lance un jeu
+- **THEN** le son reste coupé et l'icône l'indique

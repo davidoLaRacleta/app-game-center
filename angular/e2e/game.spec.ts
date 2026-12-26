@@ -1,6 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
-
-const GAME_URL = '/play/demo/tap/easy';
+import { choosePlayer, openGame, savePlayers } from './helpers';
 
 const canvas = (page: Page) => page.locator('canvas');
 const endScreen = (page: Page) => page.getByRole('dialog', { name: 'Bravo !' });
@@ -28,6 +27,7 @@ async function waitUntilPlayable(page: Page, tap: () => Promise<void>): Promise<
 }
 
 test.beforeEach(async ({ page }) => {
+  await savePlayers(page);
   // Counts the oscillators that are playing or scheduled.
   await page.addInitScript(() => {
     const active = new Set<OscillatorNode>();
@@ -60,8 +60,11 @@ test('the home screen shows the games without downloading Phaser', async ({ page
     }
   });
   await page.goto('/', { waitUntil: 'networkidle' });
-  const tile = page.getByRole('link', { name: 'Démo' });
+  await choosePlayer(page);
+  await page.getByRole('link', { name: 'Démo' }).click();
+  const tile = page.getByRole('link', { name: 'Facile' });
   await expect(tile).toBeVisible();
+  await page.waitForLoadState('networkidle');
   expect(scripts.length).toBeGreaterThan(0);
   expect(scripts.filter((script) => script.includes('WebGLRenderer'))).toHaveLength(0);
 
@@ -72,15 +75,23 @@ test('the home screen shows the games without downloading Phaser', async ({ page
 });
 
 test('unknown addresses go back home', async ({ page }) => {
+  await page.goto('/');
+  await choosePlayer(page);
   for (const url of [
     '/play/nope/tap/easy',
     '/play/demo/nope/easy',
     '/play/demo/tap/nope',
+    '/games/nope',
+    '/games/demo/nope',
     '/nope',
   ]) {
-    await page.goto(url);
+    // Without reloading, which would ask for the player again.
+    await page.evaluate((address) => {
+      history.pushState(null, '', address);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, url);
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/');
     await expect(page.getByRole('link', { name: 'Démo' })).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe('/');
   }
 });
 
@@ -99,13 +110,20 @@ const inputs: Record<string, (page: Page) => Promise<void>> = {
 for (const [name, tap] of Object.entries(inputs)) {
   test(`a whole play, then replay, with the ${name}`, async ({ page }) => {
     await page.goto('/');
-    const tile = page.getByRole('link', { name: 'Démo' });
-    if (name === 'keyboard') {
-      await page.keyboard.press('ArrowRight');
-      await expect(tile).toBeFocused();
-      await page.keyboard.press('Space');
-    } else {
-      await (name === 'touch' ? tile.tap() : tile.click());
+    const steps = [
+      page.getByRole('button', { name: 'Zoé' }),
+      page.getByRole('link', { name: 'Démo' }),
+      page.getByRole('link', { name: 'Facile' }),
+    ];
+    for (const step of steps) {
+      if (name === 'keyboard') {
+        await expect(step).toBeVisible();
+        await page.keyboard.press('ArrowRight');
+        await expect(step).toBeFocused();
+        await page.keyboard.press('Space');
+      } else {
+        await (name === 'touch' ? step.tap() : step.click());
+      }
     }
 
     await waitUntilPlayable(page, () => tap(page));
@@ -131,15 +149,17 @@ for (const [name, tap] of Object.entries(inputs)) {
 
     if (name === 'keyboard') {
       await page.keyboard.press('Escape');
-      await expect(tile).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Démo' })).toBeVisible();
     }
   });
 }
 
 test('entering and leaving 10 times leaves no canvas and no sound', async ({ page }) => {
   await page.goto('/');
+  await choosePlayer(page);
   for (let i = 0; i < 10; i++) {
     await page.getByRole('link', { name: 'Démo' }).click();
+    await page.getByRole('link', { name: 'Facile' }).click();
     await waitUntilPlayable(page, () => inputs['mouse'](page));
     await page.getByRole('button', { name: 'Accueil' }).click();
     await expect(page.getByRole('link', { name: 'Démo' })).toBeVisible();
@@ -148,11 +168,12 @@ test('entering and leaving 10 times leaves no canvas and no sound', async ({ pag
     await expect.poll(() => activeOscillators(page), { timeout: 400, intervals: [20] }).toBe(0);
   }
   await page.getByRole('link', { name: 'Démo' }).click();
+  await page.getByRole('link', { name: 'Facile' }).click();
   await waitUntilPlayable(page, () => inputs['mouse'](page));
 });
 
 test('very fast taps finish the game normally', async ({ page }) => {
-  await page.goto(GAME_URL);
+  await openGame(page);
   await waitUntilPlayable(page, () => inputs['touch'](page));
   const { x, y } = await center(page);
   await Promise.all(Array.from({ length: 20 }, () => page.touchscreen.tap(x, y)));
@@ -162,7 +183,7 @@ test('very fast taps finish the game normally', async ({ page }) => {
 });
 
 test('rotating the screen keeps the play going', async ({ page }) => {
-  await page.goto(GAME_URL);
+  await openGame(page);
   await waitUntilPlayable(page, () => inputs['mouse'](page));
   const heard = await startedOscillators(page);
 
@@ -178,7 +199,7 @@ test('rotating the screen keeps the play going', async ({ page }) => {
 });
 
 test('every button is at least 64 px wide and high', async ({ page }) => {
-  await page.goto(GAME_URL);
+  await openGame(page);
   await waitUntilPlayable(page, () => inputs['mouse'](page));
   await expect(async () => {
     await inputs['mouse'](page);
@@ -197,8 +218,7 @@ test('every button is at least 64 px wide and high', async ({ page }) => {
 test('the sound stays off in the next game, and the keyboard returns to the game', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Démo' }).click();
+  await openGame(page);
   await waitUntilPlayable(page, () => inputs['mouse'](page));
   await page.getByRole('button', { name: 'Couper le son' }).click();
   const heard = await startedOscillators(page);
@@ -207,13 +227,20 @@ test('the sound stays off in the next game, and the keyboard returns to the game
 
   await page.getByRole('button', { name: 'Accueil' }).click();
   await page.getByRole('link', { name: 'Démo' }).click();
+  await page.getByRole('link', { name: 'Facile' }).click();
+  await expect(page.getByRole('button', { name: 'Remettre le son' })).toBeVisible();
+
+  // Also after closing and reopening the app.
+  await openGame(page);
   await expect(page.getByRole('button', { name: 'Remettre le son' })).toBeVisible();
 });
 
 test('a failed download can be retried', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await page.route('**/*.js', (route) => route.abort());
+  await choosePlayer(page);
   await page.getByRole('link', { name: 'Démo' }).click();
+  await page.route('**/*.js', (route) => route.abort());
+  await page.getByRole('link', { name: 'Facile' }).click();
   const retry = page.getByRole('button', { name: 'Réessayer' });
   await expect(retry).toBeVisible();
   await expect(page.getByRole('button', { name: 'Accueil' })).toBeVisible();

@@ -12,6 +12,10 @@ export class ArrowNavigation {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected onKeydown(event: KeyboardEvent): void {
+    // The arrows, Space and Enter keep their usual effect while typing.
+    if (event.target instanceof HTMLInputElement) {
+      return;
+    }
     const items = Array.from(this.element.querySelectorAll<HTMLElement>('a[href], button'));
     const index = items.findIndex((item) => item === event.target);
 

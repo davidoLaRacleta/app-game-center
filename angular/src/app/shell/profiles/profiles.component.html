@@ -1,0 +1,18 @@
+<main class="screen" appArrowNavigation>
+  <h1>{{ texts.profilesTitle }}</h1>
+  <ul class="tiles">
+    @for (profile of profiles(); track profile.id) {
+      <li>
+        <button type="button" class="card profile" (click)="choose(profile.id)">
+          <app-avatar class="picture" [avatarId]="profile.avatarId" />
+          <span>{{ profile.name }}</span>
+        </button>
+      </li>
+    }
+    <li>
+      <a class="card add" routerLink="/profiles/new" [attr.aria-label]="texts.newProfile">
+        <app-icon class="picture" [path]="icons.plus" />
+      </a>
+    </li>
+  </ul>
+</main>

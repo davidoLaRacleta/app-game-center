@@ -1,0 +1,21 @@
+<main class="screen" appArrowNavigation>
+  <h1>{{ game().title }}</h1>
+  <ul class="tiles">
+    @for (level of levels(); track level.difficulty) {
+      <li>
+        <a
+          class="tile"
+          [routerLink]="['/play', gameId(), modeId(), level.difficulty]"
+          [style.background-color]="level.color"
+        >
+          <app-icon class="tile-icon" [path]="level.icon" />
+          <span>{{ level.title }}</span>
+          <app-stars [count]="level.stars" />
+        </a>
+      </li>
+    }
+  </ul>
+  <a class="icon-button corner-left" routerLink="/" [attr.aria-label]="texts.backHome">
+    <app-icon [path]="icons.home" />
+  </a>
+</main>

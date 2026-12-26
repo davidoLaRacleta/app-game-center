@@ -22,3 +22,10 @@ export function createFakeGame(id = 'fake') {
   };
   return { definition, load, createGame, plays };
 }
+
+/** Presses a key where the focus is, as a keyboard does. */
+export function pressKey(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+  (document.activeElement ?? document.body).dispatchEvent(event);
+  return event;
+}

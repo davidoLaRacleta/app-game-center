@@ -57,6 +57,7 @@ describe('AudioService', () => {
   const context = () => FakeAudioContext.instances[0];
 
   beforeEach(() => {
+    localStorage.clear();
     FakeAudioContext.instances = [];
     vi.stubGlobal('AudioContext', FakeAudioContext);
     service = TestBed.inject(AudioService);
@@ -193,6 +194,15 @@ describe('AudioService', () => {
       service.toggleMuted();
       expect(service.muted()).toBe(false);
       expect(volume().events.at(-1)).toEqual(['target', 1, 10]);
+    });
+
+    it('is still off after the app is reopened', () => {
+      service.toggleMuted();
+      TestBed.resetTestingModule();
+      service = TestBed.inject(AudioService);
+      expect(service.muted()).toBe(true);
+      gesture();
+      expect(volume().value).toBe(0);
     });
 
     it('applies to a context created later', () => {

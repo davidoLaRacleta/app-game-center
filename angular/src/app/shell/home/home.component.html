@@ -1,13 +1,25 @@
-<main appArrowNavigation>
+<main class="screen" appArrowNavigation>
   <h1>{{ texts.homeTitle }}</h1>
-  <ul>
-    @for (game of games; track game.id) {
+  <ul class="tiles">
+    @for (game of games(); track game.id) {
       <li>
-        <a class="tile" [routerLink]="playLink(game)" [style.background-color]="game.color">
+        <a class="tile" [routerLink]="['/games', game.id]" [style.background-color]="game.color">
           <app-icon class="tile-icon" [path]="game.icon" />
           <span>{{ game.title }}</span>
+          <span class="total" role="img" [attr.aria-label]="texts.totalStars(game.stars)">
+            <app-icon class="star" [class.earned]="game.stars > 0" [path]="icons.star" />
+            @if (game.stars > 0) {
+              <span>{{ game.stars }}</span>
+            }
+          </span>
         </a>
       </li>
     }
   </ul>
+
+  @if (player(); as player) {
+    <a class="player" routerLink="/profiles" [attr.aria-label]="texts.changePlayer(player.name)">
+      <app-avatar [avatarId]="player.avatarId" />
+    </a>
+  }
 </main>

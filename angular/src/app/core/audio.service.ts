@@ -1,4 +1,5 @@
-import { DOCUMENT, Injectable, OnDestroy, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, OnDestroy, computed, inject } from '@angular/core';
+import { StorageService } from './storage.service';
 
 /** What a game can do with sound. */
 export interface GameAudio {
@@ -33,13 +34,13 @@ const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as
 @Injectable({ providedIn: 'root' })
 export class AudioService implements OnDestroy {
   private readonly document = inject(DOCUMENT);
-  private readonly mutedState = signal(false);
+  private readonly storage = inject(StorageService);
   private context?: AudioContext;
   private master?: GainNode;
   /** Oldest first. */
   private voices: Voice[] = [];
 
-  readonly muted = this.mutedState.asReadonly();
+  readonly muted = computed(() => this.storage.data().muted);
 
   constructor() {
     // These listeners stay: Safari can interrupt the sound again each time the iPad sleeps.
@@ -56,7 +57,7 @@ export class AudioService implements OnDestroy {
   }
 
   toggleMuted(): void {
-    this.mutedState.update((muted) => !muted);
+    this.storage.update((data) => ({ ...data, muted: !data.muted }));
     if (this.context && this.master) {
       const volume = this.muted() ? 0 : 1;
       this.master.gain.setTargetAtTime(volume, this.context.currentTime, MUTE_TIME_CONSTANT_S);

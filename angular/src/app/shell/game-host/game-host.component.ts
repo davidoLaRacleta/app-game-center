@@ -4,7 +4,6 @@ import {
   DOCUMENT,
   ElementRef,
   OnDestroy,
-  computed,
   inject,
   input,
   signal,
@@ -14,9 +13,11 @@ import { Router } from '@angular/router';
 import { AudioService, AudioSession } from '../../core/audio.service';
 import { GAME_REGISTRY } from '../../core/game-registry';
 import type { Difficulty, GameInstance, GameResult } from '../../core/game.model';
+import { ProfileService } from '../../core/profile.service';
 import { TEXTS } from '../../core/texts';
 import { ArrowNavigation } from '../arrow-navigation.directive';
 import { ICONS, Icon } from '../icon/icon.component';
+import { StarsRow } from '../stars/stars.component';
 
 /** Everything that one play leaves behind and that must be released. */
 interface Play {
@@ -28,7 +29,7 @@ interface Play {
 /** Runs one game: loading, pause, end screen and complete cleanup. */
 @Component({
   selector: 'app-game-host',
-  imports: [ArrowNavigation, Icon],
+  imports: [ArrowNavigation, Icon, StarsRow],
   templateUrl: './game-host.component.html',
   styleUrl: './game-host.component.css',
   host: {
@@ -46,6 +47,7 @@ export class GameHost implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly registry = inject(GAME_REGISTRY);
   private readonly audio = inject(AudioService);
+  private readonly profileService = inject(ProfileService);
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
 
   private readonly gestureListeners = new AbortController();
@@ -55,9 +57,6 @@ export class GameHost implements AfterViewInit, OnDestroy {
 
   protected readonly state = signal<'loading' | 'playing' | 'finished' | 'error'>('loading');
   protected readonly result = signal<GameResult | undefined>(undefined);
-  protected readonly stars = computed(() =>
-    [1, 2, 3].map((rank) => rank <= (this.result()?.stars ?? 0)),
-  );
   protected readonly muted = this.audio.muted;
   protected readonly texts = TEXTS;
   protected readonly icons = ICONS;
@@ -97,6 +96,13 @@ export class GameHost implements AfterViewInit, OnDestroy {
         audio: play.session.audio,
         onFinish: (result) => {
           if (isCurrent() && this.state() === 'playing') {
+            this.profileService.recordStars(
+              // From the address: a game cannot change the score of another one.
+              this.gameId(),
+              this.modeId(),
+              this.difficulty(),
+              result.stars,
+            );
             this.result.set(result);
             this.state.set('finished');
           }

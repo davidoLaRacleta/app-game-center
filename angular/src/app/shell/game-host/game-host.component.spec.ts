@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { AudioService } from '../../core/audio.service';
 import { GAME_REGISTRY } from '../../core/game-registry';
 import type { GameDefinition, GameResult } from '../../core/game.model';
+import { ProfileService } from '../../core/profile.service';
 import { createFakeGame } from '../../testing';
 import { GameHost } from './game-host.component';
 
@@ -14,6 +15,7 @@ describe('GameHost', () => {
   const navigate = vi.fn(async () => true);
   const release = vi.fn();
   const toggleMuted = vi.fn();
+  const recordStars = vi.fn();
   const muted = signal(false);
   const result = (stars: 1 | 2 | 3): GameResult => ({
     gameId: 'fake',
@@ -30,6 +32,7 @@ describe('GameHost', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: GAME_REGISTRY, useValue: [fake.definition] },
+        { provide: ProfileService, useValue: { recordStars } },
         { provide: Router, useValue: { navigate } },
         {
           provide: AudioService,
@@ -102,6 +105,21 @@ describe('GameHost', () => {
       await settle();
       expect(element.querySelectorAll('.end')).toHaveLength(1);
       expect(element.querySelectorAll('.earned')).toHaveLength(2);
+    });
+
+    it('records the stars once, for the mode and level of the address', async () => {
+      await open();
+      const { context } = fake.plays[0];
+      context.onFinish({ ...result(2), gameId: 'other', modeId: 'first', difficulty: 'easy' });
+      context.onFinish(result(3));
+      expect(recordStars.mock.calls).toEqual([['fake', 'second', 'hard', 2]]);
+    });
+
+    it('records nothing when leaving before the end', async () => {
+      await open();
+      fixture.destroy();
+      fake.plays[0].context.onFinish(result(3));
+      expect(recordStars).not.toHaveBeenCalled();
     });
 
     it('replays with a new game and ignores the old one', async () => {

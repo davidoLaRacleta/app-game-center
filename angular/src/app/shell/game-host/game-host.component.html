@@ -22,11 +22,7 @@
   @case ('finished') {
     <div class="panel end" role="dialog" [attr.aria-label]="texts.finished" appArrowNavigation>
       <p>{{ texts.finished }}</p>
-      <div class="stars" role="img" [attr.aria-label]="texts.stars(result()!.stars)">
-        @for (earned of stars(); track $index) {
-          <app-icon class="star" [class.earned]="earned" [path]="icons.star" />
-        }
-      </div>
+      <app-stars class="animated" [count]="result()!.stars" />
       <div class="actions">
         <button
           type="button"

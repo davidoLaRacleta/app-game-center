@@ -1,0 +1,20 @@
+<main class="screen" appArrowNavigation>
+  <h1>{{ game().title }}</h1>
+  <ul class="tiles">
+    @for (mode of game().modes; track mode.id) {
+      <li>
+        <a
+          class="tile"
+          [routerLink]="['/games', game().id, mode.id]"
+          [style.background-color]="game().color"
+        >
+          <app-icon class="tile-icon" [path]="mode.icon" />
+          <span>{{ mode.title }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+  <a class="icon-button corner-left" routerLink="/" [attr.aria-label]="texts.backHome">
+    <app-icon [path]="icons.home" />
+  </a>
+</main>

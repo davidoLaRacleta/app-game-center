@@ -1,5 +1,23 @@
 /** Every French text of the shell. A game keeps its own title in its definition. */
 export const TEXTS = {
+  profilesTitle: 'Qui joue ?',
+  newProfile: 'Nouveau joueur',
+  playerName: 'Ton nom',
+  chooseAvatar: 'Choisis ton animal',
+  createProfile: 'Créer le joueur',
+  back: 'Retour',
+  changePlayer: (name: string) => `${name}, changer de joueur`,
+  avatars: {
+    cat: 'Chat',
+    dog: 'Chien',
+    rabbit: 'Lapin',
+    bear: 'Ours',
+    fox: 'Renard',
+    panda: 'Panda',
+    frog: 'Grenouille',
+    owl: 'Hibou',
+  },
+  levels: { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' },
   homeTitle: 'À quoi on joue ?',
   backHome: 'Accueil',
   mute: 'Couper le son',
@@ -9,5 +27,6 @@ export const TEXTS = {
   retry: 'Réessayer',
   replay: 'Rejouer',
   finished: 'Bravo !',
-  stars: (count: number) => (count === 1 ? '1 étoile sur 3' : `${count} étoiles sur 3`),
+  stars: (count: number) => `${count} ${count > 1 ? 'étoiles' : 'étoile'} sur 3`,
+  totalStars: (count: number) => `${count} ${count > 1 ? 'étoiles' : 'étoile'}`,
 } as const;

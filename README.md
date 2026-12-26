@@ -51,6 +51,23 @@ Pendant le développement, l'app est visible par tous les appareils du réseau :
 
 Si les navigateurs de test manquent : `npx playwright install --with-deps chromium webkit`.
 
+## Où sont les données ?
+
+Les joueurs, leurs étoiles et la coupure du son sont enregistrés dans le navigateur de l'appareil (`localStorage`). Rien n'est envoyé ailleurs.
+
+- **Chaque adresse a ses propres données.** Les étoiles gagnées sur `http://192.168.1.20:4200` n'apparaissent pas sur une autre adresse, même si seule l'adresse du Mac a changé. Elles ne suivront donc pas sur le site final.
+- **Safari peut effacer ces données** après 7 jours d'utilisation sans visite du site.
+- **Des données illisibles ne bloquent pas l'app :** elle repart sans joueur et garde l'ancien contenu sous la clé `game-center.backup`.
+
+Pour tout effacer :
+
+- **Sur l'iPad :** dans les réglages de Safari, rubrique Avancé > Données de sites, supprimer l'adresse du Mac.
+- **Sur le Mac :** ouvrir la console du navigateur sur la page de l'app, puis recharger la page après cette commande :
+
+  ```js
+  localStorage.removeItem('game-center');
+  ```
+
 ## Ajouter un jeu
 
 Un jeu est un dossier dans `angular/src/app/games/` et une ligne dans le registre. Rien d'autre n'est à modifier. Le jeu `demo` sert d'exemple :
