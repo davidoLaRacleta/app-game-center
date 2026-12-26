@@ -1,7 +1,12 @@
 import { EMPTY_SAVE, cleanName, parseSaveData } from './save-data';
 
 describe('parseSaveData', () => {
-  const profile = { id: '1', name: 'Zoé', avatarId: 'fox', stars: { 'demo/tap/easy': 3 } };
+  const profile = {
+    id: '1',
+    name: 'Zoé',
+    avatarId: 'fox',
+    stars: { 'music-memory/pairs/easy': 3 },
+  };
   const parse = (data: unknown) => parseSaveData(JSON.stringify(data));
 
   it('starts empty without saved data', () => {
@@ -38,14 +43,14 @@ describe('parseSaveData', () => {
 
   it('keeps valid results and drops the others', () => {
     const stars = {
-      'demo/tap/easy': 2,
-      'demo/tap/medium': 4,
-      'demo/tap/hard': '3',
-      'demo/tap/extreme': 1,
-      demo: 1,
+      'music-memory/pairs/easy': 2,
+      'music-memory/pairs/medium': 4,
+      'music-memory/pairs/hard': '3',
+      'music-memory/pairs/extreme': 1,
+      music: 1,
     };
     const data = parse({ version: 1, profiles: [{ ...profile, stars }] });
-    expect(data?.profiles[0].stars).toEqual({ 'demo/tap/easy': 2 });
+    expect(data?.profiles[0].stars).toEqual({ 'music-memory/pairs/easy': 2 });
     expect(
       parse({ version: 1, profiles: [{ ...profile, stars: 'x' }] })?.profiles[0].stars,
     ).toEqual({});

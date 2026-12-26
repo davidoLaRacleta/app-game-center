@@ -1,8 +1,18 @@
 import { Page, expect, test } from '@playwright/test';
-import { STORAGE_KEY, choosePlayer, finishGame, openGame, savePlayers } from './helpers';
+import {
+  STORAGE_KEY,
+  choosePlayer,
+  enableTestAccess,
+  finishGame,
+  gameTile,
+  openGame,
+  savePlayers,
+  startLevel,
+} from './helpers';
 
-const demoTile = (page: Page) => page.getByRole('link', { name: 'Démo' });
-const total = (page: Page) => demoTile(page).getByRole('img');
+const total = (page: Page) => gameTile(page).getByRole('img');
+
+test.beforeEach(({ page }) => enableTestAccess(page));
 
 test('a new player finds their stars again, and nothing leaves the device', async ({ page }) => {
   const sent: string[] = [];
@@ -19,14 +29,13 @@ test('a new player finds their stars again, and nothing leaves the device', asyn
   await page.getByRole('button', { name: 'Créer le joueur' }).click();
 
   await expect(total(page)).toHaveAccessibleName('0 étoile');
-  await demoTile(page).click();
-  await page.getByRole('link', { name: 'Facile' }).click();
+  await startLevel(page);
   await finishGame(page);
 
   await page.reload();
   await choosePlayer(page, 'Lili');
   await expect(total(page)).toHaveAccessibleName('3 étoiles');
-  await demoTile(page).click();
+  await gameTile(page).click();
   await expect(
     page.getByRole('link', { name: 'Facile' }).getByRole('img', { name: '3 étoiles sur 3' }),
   ).toBeVisible();
@@ -53,8 +62,10 @@ test('damaged data does not block the app', async ({ page }) => {
   await page.reload();
   await page.getByRole('link', { name: 'Nouveau joueur' }).click();
   await page.getByRole('textbox').fill('Lili');
+  // A disabled submit button blocks Enter, and it is enabled one render after the input.
+  await expect(page.getByRole('button', { name: 'Créer le joueur' })).toBeEnabled();
   await page.keyboard.press('Enter');
-  await expect(demoTile(page)).toBeVisible();
+  await expect(gameTile(page)).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Lili' })).toBeVisible();
 });
@@ -112,7 +123,7 @@ test('every target of the new screens is at least 64 px and fits the width', asy
     await checkTargets(3);
     await choosePlayer(page);
     await checkTargets(2);
-    await demoTile(page).click();
+    await gameTile(page).click();
     await checkTargets(4);
   }
 });

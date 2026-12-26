@@ -22,6 +22,10 @@ interface Voice {
 export const MAX_VOICES = 6;
 /** MAX_VOICES notes at this volume stay below 1, the level at which sound saturates. */
 const NOTE_VOLUME = 0.14;
+/** Volume just before the release, compared with the start: the note fades like a chime. */
+const DECAY_RATIO = 0.25;
+/** Strength of each harmonic, from the fundamental. The weak ones make the sound warmer. */
+const HARMONICS = [1, 0.25, 0.1];
 const ATTACK_S = 0.02;
 const RELEASE_S = 0.12;
 const FADE_OUT_S = 0.03;
@@ -37,6 +41,7 @@ export class AudioService implements OnDestroy {
   private readonly storage = inject(StorageService);
   private context?: AudioContext;
   private master?: GainNode;
+  private timbre?: PeriodicWave;
   /** Oldest first. */
   private voices: Voice[] = [];
 
@@ -106,12 +111,17 @@ export class AudioService implements OnDestroy {
     this.master = context.createGain();
     this.master.gain.value = this.muted() ? 0 : 1;
     this.master.connect(context.destination);
+    // The browser scales the wave so that it never exceeds 1. The first value is not used.
+    this.timbre = context.createPeriodicWave(
+      new Float32Array(HARMONICS.length + 1),
+      new Float32Array([0, ...HARMONICS]),
+    );
     return context;
   }
 
   private playNote(owner: GameAudio, frequency: number, duration: number): void {
     // No context means no gesture yet: the browser would refuse the sound.
-    if (!this.context || !this.master) {
+    if (!this.context || !this.master || !this.timbre) {
       return;
     }
     if (this.voices.length >= MAX_VOICES) {
@@ -122,13 +132,13 @@ export class AudioService implements OnDestroy {
     const end = start + Math.max(duration, ATTACK_S + RELEASE_S);
 
     const oscillator = this.context.createOscillator();
-    oscillator.type = 'sine';
+    oscillator.setPeriodicWave(this.timbre);
     oscillator.frequency.value = frequency;
 
     const envelope = this.context.createGain();
     envelope.gain.setValueAtTime(0, start);
     envelope.gain.linearRampToValueAtTime(NOTE_VOLUME, start + ATTACK_S);
-    envelope.gain.setValueAtTime(NOTE_VOLUME, end - RELEASE_S);
+    envelope.gain.exponentialRampToValueAtTime(NOTE_VOLUME * DECAY_RATIO, end - RELEASE_S);
     envelope.gain.linearRampToValueAtTime(0, end);
 
     const fade = this.context.createGain();

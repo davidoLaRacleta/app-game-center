@@ -70,18 +70,22 @@ Pour tout effacer :
 
 ## Ajouter un jeu
 
-Un jeu est un dossier dans `angular/src/app/games/` et une ligne dans le registre. Rien d'autre n'est à modifier. Le jeu `demo` sert d'exemple :
+Un jeu est un dossier dans `angular/src/app/games/` et une ligne dans le registre. Rien d'autre n'est à modifier. Le jeu `music-memory` sert d'exemple :
 
 ```
-games/demo/
-  index.ts               définition du jeu : titre, icône, couleur, modes
-  create-demo-game.ts    crée le jeu Phaser et le relie au contrat
-  scenes/demo.scene.ts   la scène Phaser : affichage et réactions
+games/music-memory/
+  index.ts                      définition du jeu : titre, icône, couleur, modes
+  create-music-memory-game.ts   crée le jeu Phaser et le relie au contrat
+  logic/                        règles, sans Phaser ni Angular, avec leurs tests
+  scenes/pairs.scene.ts         la scène Phaser : affichage et réactions
 ```
 
 1. **Décrire le jeu** dans `games/<mon-jeu>/index.ts` avec un objet `GameDefinition`. Il lui faut un `id` unique et au moins un mode. Les icônes sont des tracés SVG (attribut `d`) dessinés dans un carré de 24 × 24. Le titre du jeu reste dans ce fichier ; les textes communs sont dans `core/texts.ts`.
 2. **Charger le jeu à la demande** : `load` utilise `import()`, et `index.ts` n'importe jamais Phaser directement. L'accueil reste ainsi léger.
-3. **Créer le jeu** dans une fonction qui reçoit un `GameContext` et renvoie `pause`, `resume` et `destroy`. Reprendre la configuration de `create-demo-game.ts` : `noAudio`, `expandParent: false` et `keyboard.target` sont nécessaires au bon fonctionnement de l'écran commun.
+3. **Créer le jeu** dans une fonction qui reçoit un `GameContext` et renvoie `pause`, `resume` et `destroy`. Reprendre la configuration de `create-music-memory-game.ts` :
+   - `noAudio`, `expandParent: false` et `keyboard.target` sont nécessaires au bon fonctionnement de l'écran commun ;
+   - `Scale.NONE`, `zoom` et le `ResizeObserver` donnent une image nette sur l'iPad et suivent la rotation ;
+   - `smoothStep: false` garde des durées justes sur un appareil lent.
 4. **Jouer** :
    - les sons passent par `context.audio.playNote(...)` ;
    - la fin de partie s'annonce avec `context.onFinish(...)` ;
@@ -89,7 +93,9 @@ games/demo/
 5. **Inscrire le jeu** dans `core/game-registry.ts` :
 
    ```ts
-   export const GAMES: readonly GameDefinition[] = [demoGame, monJeu];
+   export const GAMES: readonly GameDefinition[] = [musicMemoryGame, monJeu];
    ```
 
 Un jeu n'importe jamais le code d'un autre jeu, et n'utilise ni `localStorage` ni le routeur Angular. Les règles du jeu vont dans un dossier `logic/`, sans Phaser ni Angular, pour être testées seules.
+
+Playwright ne voit pas le contenu d'un canvas. Pour tester un jeu de bout en bout, sa scène publie son état avec `publishForTests` (`core/test-access.ts`), qui ne fait rien en dehors des tests.

@@ -8,6 +8,8 @@ class FakeParam {
   setValueAtTime = (value: number, time: number) => this.events.push(['set', value, time]);
   linearRampToValueAtTime = (value: number, time: number) =>
     this.events.push(['ramp', value, time]);
+  exponentialRampToValueAtTime = (value: number, time: number) =>
+    this.events.push(['decay', value, time]);
   setTargetAtTime = (value: number, time: number) => this.events.push(['target', value, time]);
 }
 
@@ -15,7 +17,7 @@ class FakeNode {
   target?: FakeNode;
   readonly gain = new FakeParam();
   readonly frequency = { value: 0 };
-  type = '';
+  setPeriodicWave = vi.fn();
   onended?: () => void;
   start = vi.fn();
   stop = vi.fn();
@@ -39,6 +41,7 @@ class FakeAudioContext {
   constructor() {
     FakeAudioContext.instances.push(this);
   }
+  createPeriodicWave = vi.fn(() => ({}));
   createGain(): FakeNode {
     const node = new FakeNode();
     this.gains.push(node);
@@ -88,6 +91,18 @@ describe('AudioService', () => {
       expect(oscillator.stop).toHaveBeenCalledWith(10.5);
       const times = events.map(([, , time]) => time);
       expect(times).toEqual([...times].sort((a, b) => a - b));
+    });
+
+    it('fades little by little, like a chime', () => {
+      gesture();
+      service.openSession().audio.playNote(440, 1000);
+      const { events } = context().oscillators[0].target!.gain;
+      const [, [, peak, attackEnd], [kind, decayed, decayEnd]] = events;
+      expect(kind).toBe('decay');
+      expect(decayed).toBeGreaterThan(0);
+      expect(decayed).toBeLessThan(peak / 2);
+      expect(decayEnd).toBeGreaterThan(attackEnd);
+      expect(decayEnd).toBeLessThan(11);
     });
 
     it('shares one context and never saturates: the oldest note fades out', () => {
