@@ -72,7 +72,8 @@ test.beforeEach(async ({ page }) => {
 test('the home screen shows the games without downloading Phaser', async ({ page }) => {
   const scripts: string[] = [];
   page.on('response', async (response) => {
-    if (response.request().resourceType() === 'script') {
+    // Without its content, a response only says that a script already seen has not changed.
+    if (response.request().resourceType() === 'script' && response.ok()) {
       scripts.push(await response.text());
     }
   });

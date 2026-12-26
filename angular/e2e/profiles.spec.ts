@@ -124,7 +124,7 @@ test('every target of the new screens is at least 64 px and fits the width', asy
     await page.goto('/');
     await checkTargets(4);
     await choosePlayer(page);
-    await checkTargets(2);
+    await checkTargets(3);
     await gameTile(page).click();
     await checkTargets(3);
     await modeLink(page).click();

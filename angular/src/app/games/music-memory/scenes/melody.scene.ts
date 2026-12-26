@@ -6,7 +6,8 @@ import { MelodyGame } from '../logic/melody-game';
 import { starsFor } from '../logic/star-thresholds';
 import { EAR_SIZE, EarView } from './ear-view';
 import { playFinale } from './finale';
-import { FocusFrame } from './focus-frame';
+import { FocusFrame } from '../../shared/focus-frame';
+import { fitToScreen } from '../../shared/phaser-game';
 import { KeyView } from './key-view';
 
 const NOTE_MS = 700;
@@ -42,8 +43,6 @@ export class MelodyScene extends Phaser.Scene {
 
   create(): void {
     this.startedAt = this.time.now;
-    // The camera turns CSS pixels into the pixels of the canvas.
-    this.cameras.main.setOrigin(0, 0).setZoom(this.density);
 
     const isAnimated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.keys = this.melody.keys.map(
@@ -51,19 +50,13 @@ export class MelodyScene extends Phaser.Scene {
     );
     this.ear = new EarView(this);
     this.focusFrame = new FocusFrame(this);
-    this.layout();
+    fitToScreen(this, this.density, () => this.layout());
 
     this.keys.forEach(({ root }, index) =>
       root.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.press(index)),
     );
     this.ear.root.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.listenAgain());
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => this.onKeydown(event));
-
-    // The scale manager outlives the scene, so its listener is removed by hand.
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this),
-    );
 
     this.playSequence();
     // Phaser enables the taps on new objects at the next frame: a test must wait for it.

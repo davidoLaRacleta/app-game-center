@@ -1,8 +1,8 @@
 import { DIFFICULTIES, Difficulty } from '../../../core/game.model';
 import { SPACED_NOTES } from './notes';
 import { PairsGame } from './pairs-game';
-import { shuffle } from './random';
-import { seeded } from './random.testing';
+import { shuffle } from '../../shared/random';
+import { seeded } from '../../shared/random.testing';
 
 const noteIds = (game: PairsGame) => game.cards.map(({ note }) => note.id);
 const states = (game: PairsGame) => game.cards.map(({ state }) => state);

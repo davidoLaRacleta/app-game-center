@@ -6,7 +6,8 @@ import { PairsGame } from '../logic/pairs-game';
 import { starsFor } from '../logic/star-thresholds';
 import { CardView } from './card-view';
 import { playFinale } from './finale';
-import { FocusFrame } from './focus-frame';
+import { FocusFrame } from '../../shared/focus-frame';
+import { fitToScreen } from '../../shared/phaser-game';
 
 const NOTE_MS = 900;
 /** Time to look at two different cards before they turn back. */
@@ -37,8 +38,6 @@ export class PairsScene extends Phaser.Scene {
 
   create(): void {
     this.startedAt = this.time.now;
-    // The camera turns CSS pixels into the pixels of the canvas.
-    this.cameras.main.setOrigin(0, 0).setZoom(this.density);
 
     const isAnimated = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isSecret = this.context.difficulty === 'hard';
@@ -46,18 +45,12 @@ export class PairsScene extends Phaser.Scene {
       (card) => new CardView(this, card, isSecret, isAnimated, this.density * 1.3),
     );
     this.focusFrame = new FocusFrame(this);
-    this.layout();
+    fitToScreen(this, this.density, () => this.layout());
 
     this.cards.forEach(({ root }, index) =>
       root.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.flip(index)),
     );
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => this.onKeydown(event));
-
-    // The scale manager outlives the scene, so its listener is removed by hand.
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this),
-    );
 
     // Phaser enables the taps on new objects at the next frame: a test must wait for it.
     this.time.delayedCall(1, () => this.publishState());

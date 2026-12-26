@@ -5,6 +5,8 @@ import { StorageService } from './storage.service';
 /** What a game can do with sound. */
 export interface GameAudio {
   playNote(frequency: number, durationMs?: number): void;
+  /** Sound that goes from one frequency to another, for funny effects. */
+  playSlide(from: number, to: number, durationMs: number): void;
 }
 
 /** Sounds of one play. Releasing it stops them all, for good. */
@@ -80,7 +82,12 @@ export class AudioService implements OnDestroy {
     const audio: GameAudio = {
       playNote: (frequency, durationMs = 600) => {
         if (!released) {
-          this.playNote(audio, frequency, durationMs / 1000);
+          this.play(audio, frequency, frequency, durationMs / 1000);
+        }
+      },
+      playSlide: (from, to, durationMs) => {
+        if (!released) {
+          this.play(audio, from, to, durationMs / 1000);
         }
       },
     };
@@ -136,7 +143,7 @@ export class AudioService implements OnDestroy {
     return context;
   }
 
-  private playNote(owner: GameAudio, frequency: number, duration: number): void {
+  private play(owner: GameAudio, from: number, to: number, duration: number): void {
     // No context means no gesture yet: the browser would refuse the sound.
     if (!this.context || !this.master || !this.timbre) {
       return;
@@ -150,7 +157,10 @@ export class AudioService implements OnDestroy {
 
     const oscillator = this.context.createOscillator();
     oscillator.setPeriodicWave(this.timbre);
-    oscillator.frequency.value = frequency;
+    oscillator.frequency.setValueAtTime(from, start);
+    if (to !== from) {
+      oscillator.frequency.exponentialRampToValueAtTime(to, end);
+    }
 
     const envelope = this.context.createGain();
     envelope.gain.setValueAtTime(0, start);

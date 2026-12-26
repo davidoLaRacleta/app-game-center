@@ -1,6 +1,6 @@
 import type { Difficulty } from '../../../core/game.model';
 import { NOTES, Note, SPACED_NOTES } from './notes';
-import type { Random } from './random';
+import type { Random } from '../../shared/random';
 
 /**
  * What a press did:

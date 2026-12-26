@@ -1,6 +1,6 @@
 import { DIFFICULTIES, Difficulty } from '../../../core/game.model';
 import { MelodyGame, PressResult } from './melody-game';
-import { seeded } from './random.testing';
+import { seeded } from '../../shared/random.testing';
 
 /** Reproduces the whole sequence and returns the last result. */
 function reproduce(game: MelodyGame): PressResult {

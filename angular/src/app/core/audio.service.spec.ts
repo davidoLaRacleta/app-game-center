@@ -16,7 +16,7 @@ class FakeParam {
 class FakeNode {
   target?: FakeNode;
   readonly gain = new FakeParam();
-  readonly frequency = { value: 0 };
+  readonly frequency = new FakeParam();
   setPeriodicWave = vi.fn();
   onended?: () => void;
   start = vi.fn();
@@ -83,7 +83,7 @@ describe('AudioService', () => {
 
       const [oscillator] = context().oscillators;
       const { events } = oscillator.target!.gain;
-      expect(oscillator.frequency.value).toBe(440);
+      expect(oscillator.frequency.events).toEqual([['set', 440, 10]]);
       expect(events[0]).toEqual(['set', 0, 10]);
       expect(events[1][0]).toBe('ramp');
       expect(events[1][1]).toBeGreaterThan(0);
@@ -91,6 +91,24 @@ describe('AudioService', () => {
       expect(oscillator.stop).toHaveBeenCalledWith(10.5);
       const times = events.map(([, , time]) => time);
       expect(times).toEqual([...times].sort((a, b) => a - b));
+    });
+
+    it('slides from one frequency to another, as gently as a note', () => {
+      gesture();
+      const session = service.openSession();
+      session.audio.playNote(440, 300);
+      session.audio.playSlide(200, 600, 300);
+      const [note, slide] = context().oscillators;
+      expect(slide.frequency.events).toEqual([
+        ['set', 200, 10],
+        ['decay', 600, 10.3],
+      ]);
+      expect(slide.target!.gain.events).toEqual(note.target!.gain.events);
+
+      session.release();
+      expect(slide.stop).toHaveBeenLastCalledWith(10.03);
+      session.audio.playSlide(200, 600, 300);
+      expect(context().oscillators).toHaveLength(2);
     });
 
     it('fades little by little, like a chime', () => {

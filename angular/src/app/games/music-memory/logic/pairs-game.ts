@@ -1,6 +1,6 @@
 import type { Difficulty } from '../../../core/game.model';
 import { NOTES, Note, SPACED_NOTES } from './notes';
-import { Random, shuffle } from './random';
+import { Random, shuffle } from '../../shared/random';
 
 export interface Card {
   readonly note: Note;

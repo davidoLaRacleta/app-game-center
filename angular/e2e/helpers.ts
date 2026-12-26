@@ -9,7 +9,7 @@ export const PLAYERS = [
 ];
 
 export type Level = 'Facile' | 'Moyen' | 'Difficile';
-export type Mode = 'Les paires' | 'La mélodie';
+export type Mode = 'Les paires' | 'La mélodie' | 'Les couloirs' | 'Course libre';
 
 /** What the pairs mode publishes for tests. Positions are in CSS pixels. */
 export interface GameState {

@@ -74,7 +74,7 @@ Pour tout effacer :
 
 ## Ajouter un jeu
 
-Un jeu est un dossier dans `angular/src/app/games/` et une ligne dans le registre. Rien d'autre n'est à modifier. Le jeu `music-memory` sert d'exemple :
+Un jeu est un dossier dans `angular/src/app/games/` et une ligne dans le registre. Rien d'autre n'est à modifier. Le jeu `music-memory` sert d'exemple pour un jeu calme, `food-rugby` pour un jeu d'action :
 
 ```
 games/music-memory/
@@ -82,16 +82,16 @@ games/music-memory/
   create-music-memory-game.ts   crée le jeu Phaser et le relie au contrat
   logic/                        règles, sans Phaser ni Angular, avec leurs tests
   scenes/                       une scène Phaser par mode : affichage et réactions
+games/shared/                   code commun à tous les jeux
 ```
 
 1. **Décrire le jeu** dans `games/<mon-jeu>/index.ts` avec un objet `GameDefinition`. Il lui faut un `id` unique et au moins un mode. Les icônes sont des tracés SVG (attribut `d`) dessinés dans un carré de 24 × 24. Le titre du jeu reste dans ce fichier ; les textes communs sont dans `core/texts.ts`.
 2. **Charger le jeu à la demande** : `load` utilise `import()`, et `index.ts` n'importe jamais Phaser directement. L'accueil reste ainsi léger.
-3. **Créer le jeu** dans une fonction qui reçoit un `GameContext` et renvoie `pause`, `resume` et `destroy`. Reprendre la configuration de `create-music-memory-game.ts` :
-   - `noAudio`, `expandParent: false` et `keyboard.target` sont nécessaires au bon fonctionnement de l'écran commun ;
-   - `Scale.NONE`, `zoom` et le `ResizeObserver` donnent une image nette sur l'iPad et suivent la rotation ;
-   - `smoothStep: false` garde des durées justes sur un appareil lent.
+3. **Créer le jeu** dans une fonction qui reçoit un `GameContext` et renvoie `pause`, `resume` et `destroy`. `createPhaserGame` (`games/shared/phaser-game.ts`) fait presque tout :
+   - il règle Phaser pour l'écran commun, le clavier, une image nette sur l'iPad et des durées justes ;
+   - chaque scène appelle `fitToScreen` dans `create()` : elle travaille alors en pixels CSS et se replace à chaque rotation.
 4. **Jouer** :
-   - les sons passent par `context.audio.playNote(...)` ;
+   - les sons passent par `context.audio.playNote(...)`, ou `playSlide(...)` pour un son qui glisse d'une hauteur à une autre ;
    - la fin de partie s'annonce avec `context.onFinish(...)` ;
    - les boutons maison et son, la pause et l'écran de fin sont fournis par l'app.
 5. **Inscrire le jeu** dans `core/game-registry.ts` :
@@ -100,6 +100,6 @@ games/music-memory/
    export const GAMES: readonly GameDefinition[] = [musicMemoryGame, monJeu];
    ```
 
-Un jeu n'importe jamais le code d'un autre jeu, et n'utilise ni `localStorage` ni le routeur Angular. Les règles du jeu vont dans un dossier `logic/`, sans Phaser ni Angular, pour être testées seules.
+Un jeu n'importe jamais le code d'un autre jeu (ce qui sert à plusieurs va dans `games/shared/`), et n'utilise ni `localStorage` ni le routeur Angular. Les règles du jeu vont dans un dossier `logic/`, sans Phaser ni Angular, pour être testées seules.
 
-Playwright ne voit pas le contenu d'un canvas. Pour tester un jeu de bout en bout, sa scène publie son état avec `publishForTests` (`core/test-access.ts`), qui ne fait rien en dehors des tests.
+Playwright ne voit pas le contenu d'un canvas. Pour tester un jeu de bout en bout, sa scène publie son état avec `publishForTests` (`core/test-access.ts`), qui ne fait rien en dehors des tests. Un jeu où le temps compte peut aussi publier `advance(ms)`, pour qu'un test n'attende pas une partie entière.
