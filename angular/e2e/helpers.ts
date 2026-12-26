@@ -9,8 +9,9 @@ export const PLAYERS = [
 ];
 
 export type Level = 'Facile' | 'Moyen' | 'Difficile';
+export type Mode = 'Les paires' | 'La mélodie';
 
-/** What the game publishes for tests. Positions are in CSS pixels. */
+/** What the pairs mode publishes for tests. Positions are in CSS pixels. */
 export interface GameState {
   tries: number;
   columns: number;
@@ -44,9 +45,13 @@ export async function choosePlayer(page: Page, name = 'Zoé'): Promise<void> {
 export const gameTile = (page: Page) => page.getByRole('link', { name: GAME_TITLE });
 export const endScreen = (page: Page) => page.getByRole('dialog', { name: 'Bravo !' });
 
-/** From the home screen to a game that is ready to be played. */
+export const modeLink = (page: Page, mode: Mode = 'Les paires') =>
+  page.getByRole('link', { name: mode });
+
+/** From the home screen to the pairs, ready to be played. */
 export async function startLevel(page: Page, level: Level = 'Facile'): Promise<void> {
   await gameTile(page).click();
+  await modeLink(page).click();
   await page.getByRole('link', { name: level }).click();
   await waitForCards(page);
 }

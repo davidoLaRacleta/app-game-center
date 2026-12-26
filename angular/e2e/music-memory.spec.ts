@@ -120,6 +120,7 @@ test('nothing is published for a real player', async ({ browser }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Zoé' }).click();
   await page.getByRole('link', { name: 'Memory musical' }).click();
+  await page.getByRole('link', { name: 'Les paires' }).click();
   await page.getByRole('link', { name: 'Facile' }).click();
   await expect(page.locator('canvas')).toBeVisible();
   await page.waitForTimeout(500);

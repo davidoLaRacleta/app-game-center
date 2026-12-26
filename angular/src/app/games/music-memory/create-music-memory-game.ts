@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { GameContext, GameInstance } from '../../core/game.model';
+import { MelodyScene } from './scenes/melody.scene';
 import { PairsScene } from './scenes/pairs.scene';
 
 /** More would cost a lot of drawing for no visible gain. */
@@ -9,6 +10,8 @@ export function createMusicMemoryGame(context: GameContext): GameInstance {
   const { parent } = context;
   // Screen pixels per CSS pixel: 2 on an iPad. Phaser ignores it, which would look blurry.
   const density = Math.min(Math.max(window.devicePixelRatio, 1), MAX_DENSITY);
+
+  const ModeScene = context.modeId === 'melody' ? MelodyScene : PairsScene;
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -28,7 +31,7 @@ export function createMusicMemoryGame(context: GameContext): GameInstance {
     // AudioService owns the only audio context of the app.
     audio: { noAudio: true },
     banner: false,
-    scene: new PairsScene(context, density),
+    scene: new ModeScene(context, density),
   });
 
   const resizeObserver = new ResizeObserver(() => {

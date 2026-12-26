@@ -77,7 +77,7 @@ games/music-memory/
   index.ts                      définition du jeu : titre, icône, couleur, modes
   create-music-memory-game.ts   crée le jeu Phaser et le relie au contrat
   logic/                        règles, sans Phaser ni Angular, avec leurs tests
-  scenes/pairs.scene.ts         la scène Phaser : affichage et réactions
+  scenes/                       une scène Phaser par mode : affichage et réactions
 ```
 
 1. **Décrire le jeu** dans `games/<mon-jeu>/index.ts` avec un objet `GameDefinition`. Il lui faut un `id` unique et au moins un mode. Les icônes sont des tracés SVG (attribut `d`) dessinés dans un carré de 24 × 24. Le titre du jeu reste dans ce fichier ; les textes communs sont dans `core/texts.ts`.

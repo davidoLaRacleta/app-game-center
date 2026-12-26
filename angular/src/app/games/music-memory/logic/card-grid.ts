@@ -51,3 +51,28 @@ export function layOutCards(count: number, width: number, height: number): CardG
 function spread(cards: number): number {
   return cards + (cards - 1) * GAP_RATIO;
 }
+
+/**
+ * Index reached from another one with an arrow key. Stays in place at the edges.
+ * Returns undefined for any other key.
+ */
+export function moveInGrid(
+  key: string,
+  index: number,
+  columns: number,
+  count: number,
+): number | undefined {
+  const column = index % columns;
+  switch (key) {
+    case 'ArrowLeft':
+      return column > 0 ? index - 1 : index;
+    case 'ArrowRight':
+      return column < columns - 1 && index + 1 < count ? index + 1 : index;
+    case 'ArrowUp':
+      return index >= columns ? index - columns : index;
+    case 'ArrowDown':
+      return index + columns < count ? index + columns : index;
+    default:
+      return undefined;
+  }
+}

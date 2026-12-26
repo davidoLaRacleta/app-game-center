@@ -5,6 +5,7 @@ import {
   enableTestAccess,
   finishGame,
   gameTile,
+  modeLink,
   openGame,
   savePlayers,
   startLevel,
@@ -36,6 +37,7 @@ test('a new player finds their stars again, and nothing leaves the device', asyn
   await choosePlayer(page, 'Lili');
   await expect(total(page)).toHaveAccessibleName('3 étoiles');
   await gameTile(page).click();
+  await modeLink(page).click();
   await expect(
     page.getByRole('link', { name: 'Facile' }).getByRole('img', { name: '3 étoiles sur 3' }),
   ).toBeVisible();
@@ -124,6 +126,8 @@ test('every target of the new screens is at least 64 px and fits the width', asy
     await choosePlayer(page);
     await checkTargets(2);
     await gameTile(page).click();
+    await checkTargets(3);
+    await modeLink(page).click();
     await checkTargets(4);
   }
 });

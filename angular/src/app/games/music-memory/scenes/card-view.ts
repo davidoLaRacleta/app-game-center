@@ -1,10 +1,7 @@
 import Phaser from 'phaser';
 import type { Card } from '../logic/pairs-game';
-import { drawSymbol } from './note-symbols';
+import { TILE_RADIUS, TILE_SIZE, createNoteFace, createTile } from './note-face';
 
-/** Cards are drawn at this size, then scaled to the size of the grid. */
-const SIZE = 200;
-const RADIUS = 28;
 const HALF_FLIP_MS = 110;
 const BACK_COLOR = 0x33415c;
 const BACK_MOTIF_COLOR = 0x5c6f94;
@@ -31,18 +28,20 @@ export class CardView {
     textResolution: number,
   ) {
     this.back = this.createBack();
-    this.face = isSecret ? this.createSecretFace() : this.createNoteFace(card, textResolution);
+    this.face = isSecret
+      ? this.createSecretFace()
+      : createNoteFace(scene, card.note, textResolution);
     this.face.setVisible(false);
     this.foundMark = this.createFoundMark().setVisible(false);
     this.sides = scene.add.container(0, 0, [this.back, this.face]);
     this.root = scene.add
       .container(0, 0, [this.sides, this.foundMark])
-      .setSize(SIZE, SIZE)
+      .setSize(TILE_SIZE, TILE_SIZE)
       .setInteractive();
   }
 
   place(x: number, y: number, size: number): void {
-    this.root.setPosition(x, y).setScale(size / SIZE);
+    this.root.setPosition(x, y).setScale(size / TILE_SIZE);
   }
 
   update(state: Card['state']): void {
@@ -83,40 +82,17 @@ export class CardView {
     this.face.setVisible(this.isUp);
   }
 
-  private createBackground(color: number): Phaser.GameObjects.Graphics {
-    return this.scene.add
-      .graphics()
-      .fillStyle(color)
-      .fillRoundedRect(-SIZE / 2, -SIZE / 2, SIZE, SIZE, RADIUS);
-  }
-
   private createBack(): Phaser.GameObjects.Graphics {
-    return this.createBackground(BACK_COLOR)
+    return createTile(this.scene, BACK_COLOR)
       .lineStyle(8, BACK_MOTIF_COLOR)
       .strokeRoundedRect(-78, -78, 156, 156, 18)
       .fillStyle(BACK_MOTIF_COLOR)
       .fillCircle(0, 0, 26);
   }
 
-  private createNoteFace({ note }: Card, textResolution: number): Phaser.GameObjects.Container {
-    const background = this.createBackground(note.color);
-    const symbol = this.scene.add.graphics().setPosition(0, -24).fillStyle(0xffffff);
-    drawSymbol(symbol, note.symbol);
-    const name = this.scene.add
-      .text(0, 60, note.name, {
-        fontFamily: 'ui-rounded, system-ui, sans-serif',
-        fontSize: '38px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        resolution: textResolution,
-      })
-      .setOrigin(0.5);
-    return this.scene.add.container(0, 0, [background, symbol, name]);
-  }
-
   /** The same music note on every card: only the sound helps. */
   private createSecretFace(): Phaser.GameObjects.Container {
-    const background = this.createBackground(SECRET_COLOR);
+    const background = createTile(this.scene, SECRET_COLOR);
     const musicNote = this.scene.add
       .graphics()
       .fillStyle(0xffffff)
@@ -128,11 +104,11 @@ export class CardView {
 
   /** A white frame and a tick: they stand out on every color of card. */
   private createFoundMark(): Phaser.GameObjects.Graphics {
-    const inset = SIZE / 2 - 12;
+    const inset = TILE_SIZE / 2 - 12;
     return this.scene.add
       .graphics()
       .lineStyle(6, 0xffffff)
-      .strokeRoundedRect(-inset, -inset, 2 * inset, 2 * inset, RADIUS - 12)
+      .strokeRoundedRect(-inset, -inset, 2 * inset, 2 * inset, TILE_RADIUS - 12)
       .fillStyle(0xffffff)
       .fillCircle(72, -72, 26)
       .lineStyle(8, TICK_COLOR)

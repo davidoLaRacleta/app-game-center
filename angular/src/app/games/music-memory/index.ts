@@ -9,7 +9,14 @@ export const musicMemoryGame: GameDefinition = {
     {
       id: 'pairs',
       title: 'Les paires',
-      icon: 'M4 6h9v14H4zM15 4h5v14h-5z',
+      // Two identical cards.
+      icon: 'M2.5 5.5h8.5v13H2.5zM13 5.5h8.5v13H13z',
+    },
+    {
+      id: 'melody',
+      title: 'La mélodie',
+      // Three piano keys.
+      icon: 'M2 5h5v8h1v6H2zM10 5h4v8h1v6H9v-6h1zM17 5h5v14h-6v-6h1z',
     },
   ],
   // Imported on demand: Phaser must stay out of the home screen.

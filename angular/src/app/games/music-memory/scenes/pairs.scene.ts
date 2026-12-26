@@ -1,24 +1,18 @@
 import Phaser from 'phaser';
 import type { GameContext } from '../../../core/game.model';
 import { publishForTests } from '../../../core/test-access';
-import { CardGrid, layOutCards } from '../logic/card-grid';
-import { NOTES } from '../logic/notes';
+import { CardGrid, layOutCards, moveInGrid } from '../logic/card-grid';
 import { PairsGame } from '../logic/pairs-game';
 import { starsFor } from '../logic/star-thresholds';
 import { CardView } from './card-view';
+import { playFinale } from './finale';
+import { FocusFrame } from './focus-frame';
 
 const NOTE_MS = 900;
 /** Time to look at two different cards before they turn back. */
 const MISS_MS = 1000;
 /** Lets the last pair be heard before the final notes. */
 const FINALE_DELAY_MS = 800;
-const FINALE_STEP_MS = 170;
-const FINALE_NOTE_IDS = ['c4', 'e4', 'g4', 'c5'];
-const END_DELAY_MS = 900;
-
-const FOCUS_COLOR = 0x1d4ed8;
-/** Space between a card and the keyboard frame. */
-const FOCUS_GAP = 6;
 
 /**
  * A scene is one screen of a Phaser game. Phaser calls create() once when it starts.
@@ -29,7 +23,7 @@ export class PairsScene extends Phaser.Scene {
   private readonly pairs: PairsGame;
   private cards: CardView[] = [];
   private grid!: CardGrid;
-  private focusFrame!: Phaser.GameObjects.Graphics;
+  private focusFrame!: FocusFrame;
   private focusedIndex = 0;
   private startedAt = 0;
 
@@ -51,10 +45,9 @@ export class PairsScene extends Phaser.Scene {
     this.cards = this.pairs.cards.map(
       (card) => new CardView(this, card, isSecret, isAnimated, this.density * 1.3),
     );
-    this.focusFrame = this.add.graphics().setVisible(false);
+    this.focusFrame = new FocusFrame(this);
     this.layout();
 
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, () => this.focusFrame.setVisible(false));
     this.cards.forEach(({ root }, index) =>
       root.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.flip(index)),
     );
@@ -114,7 +107,7 @@ export class PairsScene extends Phaser.Scene {
         this.refreshCards();
       });
     } else if (result === 'won') {
-      this.time.delayedCall(FINALE_DELAY_MS, () => this.playFinale());
+      this.time.delayedCall(FINALE_DELAY_MS, () => this.celebrate());
     }
   }
 
@@ -122,67 +115,41 @@ export class PairsScene extends Phaser.Scene {
     this.cards.forEach((card, index) => card.update(this.pairs.cards[index].state));
   }
 
-  /** Rising notes, then the end screen. Phaser cancels all this if the game is destroyed. */
-  private playFinale(): void {
+  private celebrate(): void {
     this.cards.forEach((card) => card.bounce());
-    FINALE_NOTE_IDS.forEach((id, step) => {
-      const { frequency } = NOTES.find((note) => note.id === id)!;
-      this.time.delayedCall(step * FINALE_STEP_MS, () =>
-        this.context.audio.playNote(frequency, NOTE_MS),
-      );
-    });
-    this.time.delayedCall(FINALE_NOTE_IDS.length * FINALE_STEP_MS + END_DELAY_MS, () =>
+    playFinale(this, this.context.audio, () =>
       this.context.onFinish({
         gameId: 'music-memory',
         modeId: this.context.modeId,
         difficulty: this.context.difficulty,
-        stars: starsFor(this.context.difficulty, this.pairs.tries),
+        stars: starsFor('pairs', this.context.difficulty, this.pairs.tries),
         durationMs: Math.round(this.time.now - this.startedAt),
       }),
     );
   }
 
-  private onKeydown(event: KeyboardEvent): void {
-    const { columns } = this.grid;
-    const column = this.focusedIndex % columns;
-    switch (event.key) {
-      case 'ArrowLeft':
-        this.moveFocus(-1, column > 0);
-        break;
-      case 'ArrowRight':
-        this.moveFocus(1, column < columns - 1);
-        break;
-      case 'ArrowUp':
-        this.moveFocus(-columns, this.focusedIndex >= columns);
-        break;
-      case 'ArrowDown':
-        this.moveFocus(columns, this.focusedIndex + columns < this.cards.length);
-        break;
-      case 'Enter':
-      case ' ':
-        if (this.focusFrame.visible && !event.repeat) {
-          this.flip(this.focusedIndex);
-        }
-        break;
+  private onKeydown({ key, repeat }: KeyboardEvent): void {
+    if (key === 'Enter' || key === ' ') {
+      if (this.focusFrame.visible && !repeat) {
+        this.flip(this.focusedIndex);
+      }
+      return;
     }
-  }
 
-  /** The first arrow only shows where the frame is. */
-  private moveFocus(offset: number, isPossible: boolean): void {
-    if (this.focusFrame.visible && isPossible) {
-      this.focusedIndex += offset;
+    const target = moveInGrid(key, this.focusedIndex, this.grid.columns, this.cards.length);
+    if (target === undefined) {
+      return;
     }
-    this.focusFrame.setVisible(true);
+    // The first arrow only shows where the frame is.
+    if (this.focusFrame.visible) {
+      this.focusedIndex = target;
+    }
+    this.focusFrame.show();
     this.placeFocusFrame();
   }
 
   private placeFocusFrame(): void {
-    const { size, centers } = this.grid;
-    const { x, y } = centers[this.focusedIndex];
-    const side = size + 2 * FOCUS_GAP;
-    this.focusFrame
-      .clear()
-      .lineStyle(6, FOCUS_COLOR)
-      .strokeRoundedRect(x - side / 2, y - side / 2, side, side, size * 0.16);
+    const { x, y } = this.grid.centers[this.focusedIndex];
+    this.focusFrame.place(x, y, this.grid.size);
   }
 }

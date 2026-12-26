@@ -1,4 +1,4 @@
-import { MARGIN, TOP_BAND, layOutCards } from './card-grid';
+import { MARGIN, TOP_BAND, layOutCards, moveInGrid } from './card-grid';
 
 const SCREENS = {
   'iPad 10.2 landscape': [1080, 810],
@@ -10,7 +10,7 @@ const SCREENS = {
 
 describe('layOutCards', () => {
   for (const [name, [width, height]] of Object.entries(SCREENS)) {
-    it.each([6, 12])(`places %i cards on ${name}`, (count) => {
+    it.each([4, 6, 8, 12])(`places %i cards on ${name}`, (count) => {
       const { centers, size, columns } = layOutCards(count, width, height);
       expect(centers).toHaveLength(count);
       expect(count % columns).toBe(0);
@@ -32,5 +32,26 @@ describe('layOutCards', () => {
   it('turns the grid with the screen', () => {
     expect(layOutCards(12, 1194, 834).columns).toBe(4);
     expect(layOutCards(12, 834, 1194).columns).toBe(3);
+  });
+});
+
+describe('moveInGrid', () => {
+  // 0 1 2
+  // 3 4 5
+  it.each([
+    ['ArrowLeft', 4, 3],
+    ['ArrowRight', 4, 5],
+    ['ArrowUp', 4, 1],
+    ['ArrowDown', 1, 4],
+    ['ArrowLeft', 3, 3],
+    ['ArrowRight', 2, 2],
+    ['ArrowUp', 1, 1],
+    ['ArrowDown', 4, 4],
+  ])('%s goes from %i to %i', (key, from, to) => {
+    expect(moveInGrid(key, from, 3, 6)).toBe(to);
+  });
+
+  it('knows no other key', () => {
+    expect(moveInGrid('Tab', 1, 3, 6)).toBeUndefined();
   });
 });

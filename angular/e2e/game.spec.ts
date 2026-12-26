@@ -1,6 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
 import {
-  GAME_TITLE,
   Tap,
   choosePlayer,
   clickCard,
@@ -9,6 +8,7 @@ import {
   finishGame,
   game,
   gameTile,
+  modeLink,
   openGame,
   remainingPairs,
   savePlayers,
@@ -79,6 +79,7 @@ test('the home screen shows the games without downloading Phaser', async ({ page
   await page.goto('/', { waitUntil: 'networkidle' });
   await choosePlayer(page);
   await gameTile(page).click();
+  await modeLink(page).click();
   const level = page.getByRole('link', { name: 'Facile' });
   await expect(level).toBeVisible();
   await page.waitForLoadState('networkidle');
@@ -120,6 +121,7 @@ for (const [name, tap] of Object.entries(inputs)) {
     const steps = [
       page.getByRole('button', { name: 'Zoé' }),
       gameTile(page),
+      modeLink(page),
       page.getByRole('link', { name: 'Facile' }),
     ];
     for (const step of steps) {
@@ -281,7 +283,8 @@ test('the sound stays off in the next game, and the keyboard returns to the game
 test('a failed download can be retried', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await choosePlayer(page);
-  await page.getByRole('link', { name: GAME_TITLE }).click();
+  await gameTile(page).click();
+  await modeLink(page).click();
   await page.route('**/*.js', (route) => route.abort());
   await page.getByRole('link', { name: 'Facile' }).click();
   const retry = page.getByRole('button', { name: 'Réessayer' });
