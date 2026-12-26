@@ -1,0 +1,13 @@
+<main appArrowNavigation>
+  <h1>{{ texts.homeTitle }}</h1>
+  <ul>
+    @for (game of games; track game.id) {
+      <li>
+        <a class="tile" [routerLink]="playLink(game)" [style.background-color]="game.color">
+          <app-icon class="tile-icon" [path]="game.icon" />
+          <span>{{ game.title }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</main>

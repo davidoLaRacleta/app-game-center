@@ -1,0 +1,67 @@
+<div #stage class="stage"></div>
+
+@switch (state()) {
+  @case ('loading') {
+    <div class="panel" role="status" [attr.aria-label]="texts.loading">
+      <div class="loader"></div>
+    </div>
+  }
+  @case ('error') {
+    <div class="panel" role="alert" appArrowNavigation>
+      <p>{{ texts.loadError }}</p>
+      <button
+        type="button"
+        class="icon-button large retry"
+        [attr.aria-label]="texts.retry"
+        (click)="launch()"
+      >
+        <app-icon [path]="icons.replay" />
+      </button>
+    </div>
+  }
+  @case ('finished') {
+    <div class="panel end" role="dialog" [attr.aria-label]="texts.finished" appArrowNavigation>
+      <p>{{ texts.finished }}</p>
+      <div class="stars" role="img" [attr.aria-label]="texts.stars(result()!.stars)">
+        @for (earned of stars(); track $index) {
+          <app-icon class="star" [class.earned]="earned" [path]="icons.star" />
+        }
+      </div>
+      <div class="actions">
+        <button
+          type="button"
+          class="icon-button large replay"
+          [attr.aria-label]="texts.replay"
+          (click)="launch()"
+        >
+          <app-icon [path]="icons.replay" />
+        </button>
+        <button
+          type="button"
+          class="icon-button large end-home"
+          [attr.aria-label]="texts.backHome"
+          (click)="goHome()"
+        >
+          <app-icon [path]="icons.home" />
+        </button>
+      </div>
+    </div>
+  }
+}
+
+<button
+  type="button"
+  class="icon-button corner home"
+  [attr.aria-label]="texts.backHome"
+  (click)="goHome()"
+>
+  <app-icon [path]="icons.home" />
+</button>
+<button
+  type="button"
+  class="icon-button corner sound"
+  [attr.aria-label]="muted() ? texts.unmute : texts.mute"
+  (click)="toggleSound($event)"
+>
+  <app-icon [path]="muted() ? icons.soundOff : icons.soundOn" />
+</button>

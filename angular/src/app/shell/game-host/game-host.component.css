@@ -1,0 +1,116 @@
+:host {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.corner {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+}
+
+.home {
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.sound {
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.panel p {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.end {
+  background: rgb(255 246 229 / 92%);
+  /* The last quick taps of the game must not press a button that has just appeared. */
+  animation: ignore-taps 500ms;
+}
+
+@keyframes ignore-taps {
+  from,
+  99% {
+    pointer-events: none;
+  }
+}
+
+.stars,
+.actions {
+  display: flex;
+  gap: 32px;
+}
+
+.star {
+  width: 88px;
+  height: 88px;
+  color: #d5cfc2;
+}
+
+.earned {
+  color: #f5a300;
+}
+
+.loader {
+  width: 72px;
+  height: 72px;
+  border: 10px solid #d5cfc2;
+  border-top-color: #f5a300;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loader {
+    animation: spin 1s linear infinite;
+  }
+
+  .earned {
+    animation: pop 500ms ease-out backwards;
+  }
+
+  .earned:nth-child(2) {
+    animation-delay: 200ms;
+  }
+
+  .earned:nth-child(3) {
+    animation-delay: 400ms;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+
+  70% {
+    transform: scale(1.25);
+  }
+}

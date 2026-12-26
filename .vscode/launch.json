@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "App (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "Angular: start",
+      "url": "http://localhost:4200/",
+      "webRoot": "${workspaceFolder}/angular"
+    },
+    {
+      "name": "Tests unitaires",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm test",
+      "cwd": "${workspaceFolder}/angular"
+    },
+    {
+      "name": "Tests de bout en bout",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run e2e",
+      "cwd": "${workspaceFolder}/angular"
+    }
+  ]
+}

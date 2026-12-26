@@ -1,0 +1,78 @@
+# Mes jeux
+
+Application web familiale de petits jeux, pensée d'abord pour l'iPad. La vision complète est dans [docs/SPEC.md](docs/SPEC.md).
+
+Le projet Angular se trouve dans `angular/`. Toutes les commandes npm se lancent depuis ce dossier.
+
+## Lancer l'app
+
+Dans le conteneur de développement :
+
+```bash
+cd angular
+npm install
+npm start
+```
+
+L'app est disponible sur le Mac à l'adresse <http://localhost:4200>.
+
+## Ouvrir l'app sur l'iPad
+
+1. Connecter l'iPad et le Mac au même réseau Wi-Fi.
+2. Lancer `npm start` dans le conteneur.
+3. Dans un terminal **du Mac** (pas du conteneur), afficher l'adresse du Mac :
+
+   ```bash
+   ipconfig getifaddr en0
+   ```
+
+4. Sur l'iPad, ouvrir dans Safari `http://<adresse du Mac>:4200`, par exemple `http://192.168.1.20:4200`.
+
+### Si la page ne s'ouvre pas
+
+- **Elle ne s'ouvre pas non plus sur le Mac :** vérifier que `npm start` tourne. Si c'est le cas, reconstruire le conteneur : le port 4200 est publié à sa création.
+- **La commande `ipconfig` n'affiche rien :** essayer `en1` à la place de `en0`, ou lire l'adresse dans Réglages Système > Wi-Fi > Détails.
+- **Elle s'ouvre sur le Mac, mais pas sur l'iPad :**
+  - vérifier que l'adresse commence bien par `http://` et non `https://` ;
+  - autoriser les connexions entrantes de Docker dans Réglages Système > Réseau > Coupe-feu ;
+  - éviter le Wi-Fi « invité » et désactiver l'isolation des appareils dans la box ;
+  - couper un éventuel VPN sur le Mac ou sur l'iPad.
+
+Pendant le développement, l'app est visible par tous les appareils du réseau : à réserver au Wi-Fi de la maison.
+
+## Tester et construire
+
+| Commande | Effet |
+|---|---|
+| `npm test` | Tests unitaires, une seule fois |
+| `npm run test:watch` | Tests unitaires, relancés à chaque modification |
+| `npm run e2e` | Tests de bout en bout sur Chromium et WebKit (format iPad), avec le build de production |
+| `npm run build` | Build de production dans `angular/dist/` |
+
+Si les navigateurs de test manquent : `npx playwright install --with-deps chromium webkit`.
+
+## Ajouter un jeu
+
+Un jeu est un dossier dans `angular/src/app/games/` et une ligne dans le registre. Rien d'autre n'est à modifier. Le jeu `demo` sert d'exemple :
+
+```
+games/demo/
+  index.ts               définition du jeu : titre, icône, couleur, modes
+  create-demo-game.ts    crée le jeu Phaser et le relie au contrat
+  scenes/demo.scene.ts   la scène Phaser : affichage et réactions
+```
+
+1. **Décrire le jeu** dans `games/<mon-jeu>/index.ts` avec un objet `GameDefinition`. Il lui faut un `id` unique et au moins un mode. Les icônes sont des tracés SVG (attribut `d`) dessinés dans un carré de 24 × 24. Le titre du jeu reste dans ce fichier ; les textes communs sont dans `core/texts.ts`.
+2. **Charger le jeu à la demande** : `load` utilise `import()`, et `index.ts` n'importe jamais Phaser directement. L'accueil reste ainsi léger.
+3. **Créer le jeu** dans une fonction qui reçoit un `GameContext` et renvoie `pause`, `resume` et `destroy`. Reprendre la configuration de `create-demo-game.ts` : `noAudio`, `expandParent: false` et `keyboard.target` sont nécessaires au bon fonctionnement de l'écran commun.
+4. **Jouer** :
+   - les sons passent par `context.audio.playNote(...)` ;
+   - la fin de partie s'annonce avec `context.onFinish(...)` ;
+   - les boutons maison et son, la pause et l'écran de fin sont fournis par l'app.
+5. **Inscrire le jeu** dans `core/game-registry.ts` :
+
+   ```ts
+   export const GAMES: readonly GameDefinition[] = [demoGame, monJeu];
+   ```
+
+Un jeu n'importe jamais le code d'un autre jeu, et n'utilise ni `localStorage` ni le routeur Angular. Les règles du jeu vont dans un dossier `logic/`, sans Phaser ni Angular, pour être testées seules.

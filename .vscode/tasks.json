@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Angular: start",
+      "type": "npm",
+      "script": "start",
+      "path": "angular",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "typescript",
+        "pattern": "$tsc",
+        "fileLocation": ["relative", "${workspaceFolder}/angular"],
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Changes detected",
+          "endsPattern": "bundle generation (complete|failed)"
+        }
+      }
+    }
+  ]
+}

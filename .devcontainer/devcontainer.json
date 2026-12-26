@@ -1,0 +1,26 @@
+{
+  "name": "App Game Center",
+  "image": "python:3.12",
+  "postCreateCommand": "curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && apt-get install -y nodejs && npm install -g @anthropic-ai/claude-code @angular/cli @fission-ai/openspec@latest && curl -LsSf https://astral.sh/uv/install.sh | sh && if [ -f /workspace/angular/package.json ]; then cd /workspace/angular && npm install && npx playwright install --with-deps chromium webkit; fi",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "anthropic.claude-code",
+        "angular.ng-template",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "ms-python.debugpy"
+      ]
+    }
+  },
+  "appPort": ["4200:4200"],
+  "workspaceFolder": "/workspace",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace,type=bind"
+  ],
+  "remoteEnv": {
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
+  }
+}

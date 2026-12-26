@@ -1,0 +1,40 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  overscroll-behavior: none;
+  background: #fff6e5;
+  color: #2b2d42;
+  font-family: ui-rounded, system-ui, sans-serif;
+}
+
+/* Shared by every screen: a large round button that only shows an icon. */
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #2b2d42;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 25%);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.icon-button.large {
+  width: 112px;
+  height: 112px;
+  padding: 24px;
+}
+
+:focus-visible {
+  outline: 5px solid #1d4ed8;
+  outline-offset: 4px;
+}
